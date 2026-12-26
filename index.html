@@ -388,10 +388,6 @@
               <div id="cutlery-chips" class="chips"></div>
             </div>
             <div class="field">
-              <label>加購蠟燭名稱</label>
-              <input type="text" id="candle-name" placeholder="例如：金色數字蠟燭 25" />
-            </div>
-            <div class="field">
               <label>付款方式 *</label>
               <div class="chips" id="payment-chips">
                 <label class="chip"><input type="radio" name="payment" value="銀行轉帳" required /> 銀行轉帳</label>
@@ -476,7 +472,7 @@
 
       <div class="card">
         <div class="title">表單區塊順序（可上下調整）</div>
-        <div class="hint">調整前台「取貨資訊、蛋糕規格與口味、其他資訊、加購項目與付款」的顯示與訂單文字順序。</div>
+        <div class="hint">調整前台「取貨資訊、蛋糕規格與口味、其他資訊、加購項目與付款」的顯示順序。</div>
         <div id="list-form-sections"></div>
       </div>
 
@@ -541,7 +537,7 @@
       <div class="card">
         <div class="title">自訂資訊欄位 / 選項</div>
         <div class="row">
-          <input type="text" id="new-custom-label" placeholder="欄位名稱，例：保冷袋" />
+          <input type="text" id="new-custom-label" placeholder="欄位名稱，例：是否更換蛋糕體、底色、裝飾" />
           <button type="button" class="btn btn-sm" id="add-custom-field">新增</button>
         </div>
         <div style="margin-top:8px;">
@@ -1160,26 +1156,41 @@ document.getElementById('order-form').addEventListener('submit', (e) => {
   const sizeVal = document.getElementById('cake-size').value;
   const letteringVal = document.getElementById('cake-lettering').value.trim() || '無';
   const cutleryVal = document.querySelector('input[name="cutlery"]:checked')?.value || '未選擇';
-  const candleVal = document.getElementById('candle-name').value.trim() || '無';
   const paymentVal = document.querySelector('input[name="payment"]:checked')?.value || '未選擇';
   const notesVal = document.getElementById('order-notes').value.trim() || '無';
 
-  const customLines = data.customFields.map((field, idx) => {
-    let val = field.options?.length
+  const customMap = {};
+  const extraCustomLines = [];
+  data.customFields.forEach((field, idx) => {
+    const val = field.options?.length
       ? (document.querySelector(`input[name="custom_${idx}"]:checked`)?.value || '未選擇')
       : ((document.getElementById(`custom-input-${idx}`)?.value || '').trim() || '無');
-    return `${field.label}：${val}`;
+    const label = field.label || '';
+    if (label.includes('蛋糕體')) customMap.sponge = val;
+    else if (label.includes('底色')) customMap.baseColor = val;
+    else if (label.includes('裝飾')) customMap.decor = val;
+    else extraCustomLines.push(`${label}：${val}`);
   });
 
-  const sectionParts = {
-    pickup: `取貨日期：${dateVal}\n取貨時段：${timeVal}\n訂購人：${nameVal}\n聯絡電話：${phoneVal}`,
-    spec: `尺寸：${sizeVal}\n內餡：${fillings.join('、')}\n蛋糕提字：${letteringVal}`,
-    custom: customLines.length ? customLines.join('\n') : '',
-    addons: `加購餐具：${cutleryVal}\n加購蠟燭：${candleVal}\n付款方式：${paymentVal}\n其他備註：${notesVal}`
-  };
+  const summaryLines = [
+    `【Mu.cake 客製化蛋糕訂單】`,
+    `姓名：${nameVal}`,
+    `電話：${phoneVal}`,
+    `取貨日期：${dateVal}`,
+    `時間：${timeVal}`,
+    `蛋糕內餡：${fillings.join('、')}`,
+    `是否更換蛋糕體：${customMap.sponge || '無'}`,
+    `尺寸：${sizeVal}`,
+    `底色：${customMap.baseColor || '無'}`,
+    `裝飾：${customMap.decor || '無'}`,
+    `題字：${letteringVal}`,
+    `加購：${cutleryVal}`,
+    `付款方式：${paymentVal}`,
+    ...extraCustomLines,
+    `備註：${notesVal}`
+  ];
 
-  const orderedText = data.formSectionOrder.map(sec => sectionParts[sec]).filter(Boolean).join('\n----------------\n');
-  const summary = `【Mu.cake 客製化蛋糕訂單】\n${orderedText}`;
+  const summary = summaryLines.join('\n');
 
   document.getElementById('order-summary').value = summary;
   document.getElementById('result-card').classList.remove('hidden');
@@ -1202,7 +1213,7 @@ document.getElementById('copy-summary-btn').addEventListener('click', () => {
 document.getElementById('login-submit-btn').addEventListener('click', () => {
   const user = document.getElementById('admin-user').value.trim();
   const pass = document.getElementById('admin-pass').value;
-  if (user === 'admin' && pass === '1234') {
+  if (user === 'mucake' && pass === 'betty0522') {
     document.getElementById('admin-user').value = '';
     document.getElementById('admin-pass').value = '';
     renderAdmin();

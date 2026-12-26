@@ -460,7 +460,7 @@
       <div class="card">
         <div class="title">跨裝置同步（匯出 / 匯入 JSON 設定檔）</div>
         <div class="hint" style="margin-bottom:10px;">
-          將目前的訂購資訊區塊、表單區塊順序、照片、選項與公休日匯出成 JSON 檔，再到其他裝置匯入即可同步。
+          本系統已啟用 Firebase 雲端即時同步。你也可以將目前的設定匯出成 JSON 檔備份。
         </div>
         <label class="checkbox-inline">
           <input type="checkbox" id="export-include-orders" />
@@ -500,7 +500,7 @@
         </div>
         <div style="margin-top:8px;">
           <input type="file" id="new-photo-file" accept="image/*" />
-          <div class="hint">若用本機上傳，建議選較小的圖片避免超過瀏覽器儲存空間。</div>
+          <div class="hint">建議改用圖片網址，避免圖片過大超過雲端單筆資料上限（1MB）。</div>
         </div>
         <div id="list-photos"></div>
       </div>
@@ -556,6 +556,46 @@
     </div>
   </div>
 
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
+  import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyAoq7cHKWdbvAfxgl0b6FFm0LS0r6FmiYk",
+    authDomain: "mucake-864bd.firebaseapp.com",
+    projectId: "mucake-864bd",
+    storageBucket: "mucake-864bd.firebasestorage.app",
+    messagingSenderId: "458425885587",
+    appId: "1:458425885587:web:315777299cf0612f593e66",
+    measurementId: "G-NZFBS315DJ"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const configDocRef = doc(db, "cakeShop", "config");
+
+  window.saveCloudData = async function (payload) {
+    try {
+      await setDoc(configDocRef, payload);
+      return true;
+    } catch (err) {
+      console.error("Firebase 寫入失敗:", err);
+      alert("雲端同步失敗，請檢查網路、圖片大小（需小於 1MB）或 Firebase 規則設定。");
+      return false;
+    }
+  };
+
+  onSnapshot(configDocRef, (snap) => {
+    if (!snap.exists()) return;
+    const cloudData = snap.data();
+    if (typeof window.applyCloudData === "function") {
+      window.applyCloudData(cloudData);
+    }
+  }, (err) => {
+    console.error("Firebase 監聽失敗:", err);
+  });
+</script>
+
 <script>
 const DEFAULT_LINE_URL = 'https://lin.ee/NOm6cU8';
 
@@ -594,6 +634,10 @@ const DEFAULT_DATA = {
   customFields: [],
   orders: []
 };
+
+function escapeHtml(str) {
+  return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
 
 function plainTextToHtml(text) {
   return String(text || '').split('\n').map(line => escapeHtml(line)).join('<br>');
@@ -652,14 +696,33 @@ let data = (() => {
   }
 })();
 
+window.applyCloudData = function (cloudData) {
+  data = normalizeData(cloudData);
+  try {
+    localStorage.setItem('cakeShopData', JSON.stringify(data));
+  } catch (e) {}
+  if (typeof renderFrontend === 'function') renderFrontend();
+  if (typeof renderInfoPage === 'function') renderInfoPage();
+  if (typeof renderAdmin === 'function' && !document.getElementById('admin-view').classList.contains('hidden')) {
+    renderAdmin();
+  }
+};
+
 function saveData() {
   try {
     localStorage.setItem('cakeShopData', JSON.stringify(data));
-    return true;
-  } catch (e) {
-    alert('儲存空間已滿，建議改用圖片網址或刪除較大的照片。');
-    return false;
+  } catch (e) {}
+  if (typeof window.saveCloudData === 'function') {
+    window.saveCloudData(data).then((ok) => {
+      const statusEl = document.getElementById('sync-status');
+      if (statusEl) {
+        statusEl.textContent = ok
+          ? `已同步至 Firebase 雲端（${new Date().toLocaleTimeString('zh-TW')}）`
+          : '雲端同步失敗，請查看主控台錯誤訊息。';
+      }
+    });
   }
+  return true;
 }
 
 /* 漢堡選單與分頁切換 */
@@ -686,6 +749,7 @@ function showView(viewId) {
   closeDrawer();
   window.scrollTo(0, 0);
 }
+window.showView = showView;
 
 document.querySelectorAll('.drawer-item').forEach(btn => {
   btn.addEventListener('click', () => {
@@ -1173,6 +1237,7 @@ function renderFormSectionsAdmin() {
     </div>
   `).join('');
 }
+
 window.moveFormSection = (idx, dir) => {
   const target = idx + dir;
   if (target < 0 || target >= data.formSectionOrder.length) return;
@@ -1319,8 +1384,10 @@ function renderCustomFieldsAdmin() {
 window.moveCustomField = (idx, dir) => { const t = idx + dir; if (t < 0 || t >= data.customFields.length) return; [data.customFields[idx], data.customFields[t]] = [data.customFields[t], data.customFields[idx]]; saveData(); renderAdmin(); };
 window.editCustomField = (idx) => {
   const field = data.customFields[idx];
-  const newLabel = prompt('請修改欄位名稱：', field.label); if (newLabel === null || !newLabel.trim()) return;
-  const newOpts = prompt('請修改選項（用逗號隔開，留空則為文字框）：', (field.options || []).join(',')); if (newOpts === null) return;
+  const newLabel = prompt('請修改欄位名稱：', field.label);
+  if (newLabel === null || !newLabel.trim()) return;
+  const newOpts = prompt('請修改選項（用逗號隔開，留空則為文字框）：', (field.options || []).join(','));
+  if (newOpts === null) return;
   data.customFields[idx] = { label: newLabel.trim(), options: newOpts.split(/[,，]/).map(s => s.trim()).filter(Boolean) };
   saveData(); renderAdmin();
 };
@@ -1340,10 +1407,6 @@ function renderOrdersAdmin() {
   `).join('');
 }
 window.deleteOrder = (idx) => { if (!confirm('確定要刪除這筆訂單紀錄嗎？')) return; data.orders.splice(idx, 1); saveData(); renderOrdersAdmin(); };
-
-function escapeHtml(str) {
-  return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-}
 
 renderFrontend();
 </script>

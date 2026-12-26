@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mu.cake 客製化蛋糕預訂系統</title>
+  <style>
+    :root {
+      --bg: #FAF8F5;
+      --card: #FFFFFF;
+      --primary: #8C7A6B;
+      --primary-dark: #6E5E52;
+      --text: #4A443F;
+      --muted: #8A817C;
+      --border: #E6DFD7;
+      --danger: #D96B6B;
+      --line: #06C755;
+      --purple-bar: #6E529D;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 72px 16px 60px; line-height: 1.6; }
+
+    /* 頂部導覽列 + 右上角三條線 */
+    .topbar {
+      position: fixed; top: 0; left: 0; right: 0; height: 56px;
+      background: rgba(250, 248, 245, 0.95); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border); z-index: 50;
+      display: flex; align-items: center; justify-content: space-between; padding: 0 16px;
+    }
+    .brand-nav { font-weight: 700; color: var(--primary-dark); letter-spacing: 1.5px; font-size: 1.05rem; cursor: pointer; background: none; border: none; }
+    .menu-btn {
+      width: 40px; height: 40px; border: 1px solid var(--border); border-radius: 10px;
+      background: var(--card); color: var(--primary-dark); font-size: 1.25rem; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+
+    /* 側邊抽屜選單 */
+    .drawer-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.35); z-index: 80; display: none; }
+    .drawer-backdrop.open { display: block; }
+    .drawer {
+      position: fixed; top: 0; right: -280px; width: 270px; height: 100%;
+      background: var(--card); border-left: 1px solid var(--border); z-index: 90;
+      padding: 20px; transition: right 0.22s ease; display: flex; flex-direction: column; gap: 10px;
+    }
+    .drawer.open { right: 0; }
+    .drawer-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 12px; border-bottom: 1px solid var(--border); margin-bottom: 6px; font-weight: 600; color: var(--primary-dark); }
+    .drawer-item {
+      width: 100%; text-align: left; padding: 12px 14px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text);
+      font-size: 0.95rem; cursor: pointer;
+    }
+    .drawer-item.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .wrap { max-width: 600px; margin: 0 auto; }
+    header { text-align: center; padding: 14px 0 16px; }
+    header h1 { font-size: 1.6rem; color: var(--primary-dark); letter-spacing: 2px; }
+    header p { font-size: 0.85rem; color: var(--muted); }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; margin-bottom: 16px; }
+    .title { font-weight: 600; color: var(--primary-dark); border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 14px; }
+    .field { margin-bottom: 14px; }
+    label { display: block; font-size: 0.9rem; font-weight: 500; margin-bottom: 6px; }
+    input, select, textarea { width: 100%; padding: 11px 12px; border: 1px solid var(--border); border-radius: 10px; background: #FCFBFA; color: var(--text); font-size: 0.95rem; }
+    textarea { min-height: 76px; resize: vertical; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip { display: inline-flex; align-items: center; padding: 8px 14px; border: 1px solid var(--border); border-radius: 999px; background: #FCFBFA; cursor: pointer; font-size: 0.9rem; user-select: none; }
+    .chip input { display: none; }
+    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .chip.disabled { opacity: 0.45; cursor: not-allowed; }
+    .hint { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
+    .err { color: var(--danger); font-size: 0.85rem; margin-top: 6px; display: none; }
+    .btn { width: 100%; padding: 13px; border: none; border-radius: 12px; background: var(--primary); color: #fff; font-size: 1rem; cursor: pointer; text-decoration: none; display: inline-flex; justify-content: center; align-items: center; }
+    .btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .btn-line { background: var(--line); font-weight: 600; }
+    .btn-sm { width: auto; padding: 6px 10px; font-size: 0.82rem; border-radius: 8px; }
+    .btn-outline { background: transparent; color: var(--primary); border: 1px solid var(--primary); }
+    .btn-danger { background: var(--danger); }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .row > * { flex: 1; min-width: 140px; }
+    .row > button { flex: 0 0 auto; min-width: 0; }
+    .item { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: var(--bg); padding: 9px 12px; border-radius: 8px; margin-top: 8px; font-size: 0.9rem; }
+    .item-text { flex: 1; word-break: break-word; }
+    .item-actions { display: flex; gap: 4px; flex-shrink: 0; flex-wrap: wrap; }
+    .hidden { display: none !important; }
+    #order-summary { min-height: 240px; background: #FAF8F5; font-size: 0.9rem; }
+    .actions-stack { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+    .copy-status { font-size: 0.85rem; color: var(--primary-dark); text-align: center; min-height: 20px; }
+    .order-card { background: var(--bg); border-radius: 10px; padding: 12px; margin-top: 10px; font-size: 0.88rem; white-space: pre-wrap; border: 1px solid var(--border); }
+    .order-card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-weight: 600; color: var(--primary-dark); }
+    .checkbox-inline { display: inline-flex; align-items: center; gap: 8px; font-size: 0.88rem; cursor: pointer; margin-bottom: 10px; }
+    .checkbox-inline input { width: auto; }
+
+    /* 照片展示牆與訂購資訊區塊 */
+    .gallery-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .photo-card { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--bg); }
+    .photo-card img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; display: block; }
+    .photo-caption { padding: 8px 10px; font-size: 0.83rem; color: var(--text); }
+    .info-body { font-size: 0.94rem; color: var(--text); line-height: 1.7; }
+    .info-body h2 { font-size: 1.18rem; margin: 8px 0 4px; color: var(--primary-dark); }
+    .info-body h3 { font-size: 1.05rem; margin: 6px 0 4px; color: var(--primary-dark); }
+    .info-body ul { padding-left: 20px; margin: 6px 0; }
+    .info-block-img { width: 100%; max-height: 360px; object-fit: cover; border-radius: 12px; border: 1px solid var(--border); margin-top: 10px; display: block; }
+    .info-link-btn {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-top: 12px; padding: 10px 14px; border-radius: 10px;
+      border: 1px solid var(--border); background: #FCFBF9; color: var(--text);
+      text-decoration: none; font-size: 0.92rem;
+    }
+    .badge { display: inline-block; font-size: 0.75rem; padding: 2px 8px; border-radius: 999px; background: #EFEAE4; color: var(--primary-dark); margin-left: 6px; }
+    .form-sections-stack { display: flex; flex-direction: column; }
+
+    /* Portaly 風格全螢幕雙欄編輯器 Modal */
+    .editor-modal {
+      position: fixed; inset: 0; background: #F4F3F6; z-index: 120;
+      display: none; flex-direction: column;
+    }
+    .editor-modal.open { display: flex; }
+    .editor-topbar {
+      height: 56px; background: var(--purple-bar); color: #fff;
+      display: flex; align-items: center; justify-content: space-between; padding: 0 18px; flex-shrink: 0;
+    }
+    .editor-topbar-title { font-weight: 600; font-size: 1rem; letter-spacing: 0.5px; }
+    .pill-btn {
+      padding: 6px 18px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.65);
+      background: transparent; color: #fff; font-size: 0.88rem; cursor: pointer; font-weight: 500;
+    }
+    .pill-btn.solid { background: rgba(255,255,255,0.22); border-color: #fff; }
+    .editor-body {
+      flex: 1; display: grid; grid-template-columns: 1.08fr 0.92fr; gap: 0; overflow: hidden;
+    }
+    .editor-pane {
+      background: #fff; padding: 22px 24px; overflow-y: auto; border-right: 1px solid #E5E2EA;
+    }
+    .preview-pane {
+      background: #FAF9FB; padding: 24px; overflow-y: auto;
+    }
+    .preview-frame {
+      max-width: 440px; margin: 0 auto; background: #fff; border: 1px solid #E8E5EC;
+      border-radius: 16px; padding: 20px; box-shadow: 0 8px 24px rgba(30,20,50,0.05);
+    }
+
+    /* 左側圖片卡 */
+    .img-panel {
+      display: grid; grid-template-columns: 96px 1fr; gap: 14px; align-items: start;
+      padding: 12px; border: 1px solid #EAE7EE; border-radius: 12px; background: #FCFBFD; margin-bottom: 14px;
+    }
+    .img-thumb-box {
+      width: 96px; height: 96px; border-radius: 10px; border: 1px dashed #CFC9D8;
+      background: #F5F3F8; display: flex; align-items: center; justify-content: center; overflow: hidden; color: #8D8699; font-size: 1.4rem;
+    }
+    .img-thumb-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .img-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+    .ghost-pill {
+      padding: 6px 12px; border-radius: 999px; border: 1px solid #D8D2E2;
+      background: #fff; color: #564D66; font-size: 0.82rem; cursor: pointer;
+    }
+    .icon-del { background: none; border: none; color: #9A92A6; font-size: 1rem; cursor: pointer; padding: 4px 6px; }
+    .seo-input {
+      width: 100%; border: none; border-bottom: 1px solid #E5E2EA; background: transparent;
+      padding: 6px 2px; font-size: 0.86rem; color: #564D66; border-radius: 0;
+    }
+
+    /* 按鍵連結與站內分頁列 */
+    .link-panel {
+      padding: 12px 14px; border: 1px solid #EAE7EE; border-radius: 12px; background: #FCFBFD; margin-bottom: 14px;
+    }
+    .link-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+    .switch { position: relative; display: inline-block; width: 42px; height: 24px; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; cursor: pointer; inset: 0; background: #D4CFE0; border-radius: 999px; transition: 0.2s;
+    }
+    .slider:before {
+      content: ""; position: absolute; height: 18px; width: 18px; left: 3px; bottom: 3px;
+      background: #fff; border-radius: 50%; transition: 0.2s;
+    }
+    .switch input:checked + .slider { background: var(--purple-bar); }
+    .switch input:checked + .slider:before { transform: translateX(18px); }
+    .radio-row { display: flex; gap: 18px; align-items: center; font-size: 0.88rem; margin-bottom: 8px; }
+    .radio-row label { display: inline-flex; align-items: center; gap: 6px; margin: 0; cursor: pointer; }
+    .radio-row input { width: auto; }
+
+    /* 富文字工具列 */
+    .rte-toolbar {
+      display: flex; flex-wrap: wrap; gap: 4px; padding: 8px 10px;
+      background: #FAF9FB; border: 1px solid #E2DEE9; border-radius: 12px 12px 0 0; align-items: center;
+    }
+    .rte-btn {
+      padding: 5px 8px; border: none; border-radius: 6px; background: transparent;
+      color: #4A4458; font-size: 0.84rem; cursor: pointer; font-weight: 600;
+    }
+    .rte-btn:hover { background: #ECE8F3; }
+    .rte-sep { width: 1px; height: 16px; background: #DDD8E6; margin: 0 2px; }
+    .rte-editor {
+      min-height: 220px; padding: 14px; border: 1px solid #E2DEE9; border-top: none;
+      border-radius: 0 0 12px 12px; background: #fff; font-size: 0.94rem; outline: none; line-height: 1.7;
+    }
+    .rte-editor h2 { font-size: 1.18rem; margin: 6px 0; }
+    .rte-editor h3 { font-size: 1.05rem; margin: 6px 0; }
+    .rte-editor ul { padding-left: 20px; margin: 6px 0; }
+
+    @media (max-width: 860px) {
+      .editor-body { grid-template-columns: 1fr; overflow: auto; }
+      .editor-pane { border-right: none; border-bottom: 1px solid #E5E2EA; overflow: visible; }
+      .preview-pane { overflow: visible; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 頂部導覽列 -->
+  <div class="topbar">
+    <button type="button" class="brand-nav" id="brand-home-btn">Mu.cake</button>
+    <button type="button" class="menu-btn" id="menu-toggle-btn" aria-label="開啟選單">☰</button>
+  </div>
+
+  <!-- 側邊選單 -->
+  <div class="drawer-backdrop" id="drawer-backdrop"></div>
+  <aside class="drawer" id="drawer">
+    <div class="drawer-head">
+      <span>Mu.cake 選單</span>
+      <button type="button" class="btn btn-sm btn-outline" id="drawer-close-btn">✕</button>
+    </div>
+    <button type="button" class="drawer-item active" data-nav="frontend">訂購資訊填寫</button>
+    <button type="button" class="drawer-item" data-nav="info">訂購資訊（客人參考）</button>
+    <button type="button" class="drawer-item" data-nav="login">店家後台管理</button>
+  </aside>
+
+  <!-- Portaly 風格全螢幕雙欄編輯器 Modal -->
+  <div class="editor-modal" id="info-editor-modal" role="dialog" aria-modal="true">
+    <div class="editor-topbar">
+      <button type="button" class="pill-btn" id="editor-cancel-btn">取消</button>
+      <div class="editor-topbar-title" id="editor-modal-title">編輯區塊</div>
+      <button type="button" class="pill-btn solid" id="editor-save-btn">儲存</button>
+    </div>
+    <div class="editor-body">
+      <div class="editor-pane">
+        <!-- 圖片區 -->
+        <div class="img-panel" id="editor-image-wrap">
+          <div class="img-thumb-box" id="editor-thumb-box">🖼</div>
+          <div>
+            <div class="img-actions">
+              <button type="button" class="ghost-pill" id="editor-replace-img-btn">更換圖片</button>
+              <button type="button" class="ghost-pill" id="editor-crop-img-btn">重新裁切圖片</button>
+              <button type="button" class="icon-del" id="editor-clear-image-btn" title="移除圖片">🗑</button>
+              <input type="file" id="editor-image-file" accept="image/*" class="hidden" />
+            </div>
+            <div class="hint" style="margin-bottom:6px;">建議尺寸：512 x 512</div>
+            <input type="text" class="seo-input" id="editor-image-alt" placeholder="(選填) 照片描述，有助網路搜尋 SEO" />
+            <input type="url" class="seo-input" id="editor-image-url" placeholder="或貼上圖片網址（https://...）" style="margin-top:6px;" />
+          </div>
+        </div>
+
+        <!-- 按鍵連結區 -->
+        <div class="link-panel">
+          <div class="link-head">
+            <span style="font-size:0.9rem;font-weight:500;">按鍵連結</span>
+            <label class="switch">
+              <input type="checkbox" id="editor-link-enabled" />
+              <span class="slider"></span>
+            </label>
+            <input type="text" id="editor-link-label" placeholder="了解更多" style="flex:1;padding:7px 10px;" />
+          </div>
+          <div id="editor-link-fields" class="hidden">
+            <div class="radio-row">
+              <label><input type="radio" name="editorLinkType" value="url" checked /> 網址</label>
+              <label><input type="radio" name="editorLinkType" value="page" /> 站內分頁</label>
+            </div>
+            <div class="row" id="editor-url-row">
+              <input type="url" id="editor-link-url" placeholder="輸入網址 or @ 連結傳送門分頁" />
+              <button type="button" class="ghost-pill" id="editor-fetch-title-btn">抓取圖片</button>
+            </div>
+            <select id="editor-link-page" class="hidden">
+              <option value="frontend">訂購資訊填寫</option>
+              <option value="info">訂購資訊（客人參考）</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 顯示模式與區塊標題 -->
+        <div class="row" style="margin-bottom:10px;">
+          <div>
+            <label style="font-size:0.82rem;color:#6E667D;">顯示模式</label>
+            <select id="editor-mode" style="padding:8px 10px;">
+              <option value="both">文字 ＋ 照片</option>
+              <option value="text">僅文字</option>
+              <option value="image">僅照片</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:0.82rem;color:#6E667D;">區塊標題（選填）</label>
+            <input type="text" id="editor-title" placeholder="例如：⚠️訂購注意事項⚠️" style="padding:8px 10px;" />
+          </div>
+        </div>
+
+        <!-- 富文字編輯器 -->
+        <div id="editor-text-wrap">
+          <div class="rte-toolbar">
+            <button type="button" class="rte-btn" data-cmd="formatBlock" data-val="H2">H2</button>
+            <button type="button" class="rte-btn" data-cmd="formatBlock" data-val="H3">H3</button>
+            <span class="rte-sep"></span>
+            <button type="button" class="rte-btn" data-cmd="bold"><b>B</b></button>
+            <button type="button" class="rte-btn" data-cmd="italic"><i>I</i></button>
+            <button type="button" class="rte-btn" data-cmd="underline"><u>U</u></button>
+            <button type="button" class="rte-btn" data-cmd="createLink">🔗</button>
+            <span class="rte-sep"></span>
+            <button type="button" class="rte-btn" data-cmd="insertUnorderedList">•≡</button>
+            <button type="button" class="rte-btn" data-cmd="insertOrderedList">1≡</button>
+            <span class="rte-sep"></span>
+            <button type="button" class="rte-btn" data-cmd="justifyLeft">≡</button>
+            <button type="button" class="rte-btn" data-cmd="justifyCenter">≣</button>
+            <button type="button" class="rte-btn" data-cmd="justifyRight">≢</button>
+            <span class="rte-sep"></span>
+            <button type="button" class="rte-btn" id="editor-emoji-btn">☺</button>
+            <button type="button" class="rte-btn" id="editor-inline-img-btn">🖼</button>
+          </div>
+          <div class="rte-editor" id="editor-html" contenteditable="true"></div>
+        </div>
+      </div>
+
+      <!-- 右側即時預覽 -->
+      <div class="preview-pane">
+        <div class="preview-frame" id="editor-live-preview"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <!-- 分頁 1：訂購表單 -->
+    <div id="frontend-view">
+      <header>
+        <h1>Mu.cake</h1>
+        <p>手工客製化蛋糕預訂表單</p>
+      </header>
+
+      <div class="card hidden" id="frontend-gallery-card">
+        <div class="title">作品與款式參考</div>
+        <div class="gallery-grid" id="frontend-gallery"></div>
+      </div>
+
+      <form id="order-form">
+        <div id="form-sections-container" class="form-sections-stack">
+          <div class="card" data-section="pickup">
+            <div class="title">取貨資訊</div>
+            <div class="field">
+              <label>取貨日期 *</label>
+              <input type="date" id="order-date" required />
+              <div class="err" id="date-error">抱歉，這天為公休日，請選擇其他日期。</div>
+            </div>
+            <div class="field">
+              <label>取貨時段 *</label>
+              <select id="order-time" required></select>
+            </div>
+            <div class="field">
+              <label>訂購人姓名 *</label>
+              <input type="text" id="customer-name" required />
+            </div>
+            <div class="field">
+              <label>聯絡電話 *</label>
+              <input type="tel" id="customer-phone" required />
+            </div>
+          </div>
+
+          <div class="card" data-section="spec">
+            <div class="title">蛋糕規格與口味</div>
+            <div class="field">
+              <label>選擇尺寸 *</label>
+              <select id="cake-size" required></select>
+            </div>
+            <div class="field">
+              <label>選擇內餡 * <span id="filling-limit" class="hint"></span></label>
+              <div id="filling-list" class="chips"></div>
+            </div>
+            <div class="field">
+              <label>蛋糕提字（英文為主）</label>
+              <input type="text" id="cake-lettering" placeholder="例如 Happy Birthday" />
+            </div>
+          </div>
+
+          <div class="card hidden" id="custom-fields-card" data-section="custom">
+            <div class="title">其他資訊</div>
+            <div id="custom-fields-container"></div>
+          </div>
+
+          <div class="card" data-section="addons">
+            <div class="title">加購項目與付款</div>
+            <div class="field">
+              <label>加購餐具 *</label>
+              <div id="cutlery-chips" class="chips"></div>
+            </div>
+            <div class="field">
+              <label>加購蠟燭名稱</label>
+              <input type="text" id="candle-name" placeholder="例如：金色數字蠟燭 25" />
+            </div>
+            <div class="field">
+              <label>付款方式 *</label>
+              <div class="chips" id="payment-chips">
+                <label class="chip"><input type="radio" name="payment" value="銀行轉帳" required /> 銀行轉帳</label>
+                <label class="chip"><input type="radio" name="payment" value="LINE Pay" required /> LINE Pay</label>
+              </div>
+            </div>
+            <div class="field">
+              <label>其他備註</label>
+              <textarea id="order-notes"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn">送出並產生訂單文字</button>
+      </form>
+
+      <div class="card hidden" id="result-card">
+        <div class="title">訂單文字（請複製後傳至官方 LINE）</div>
+        <textarea id="order-summary" readonly></textarea>
+        <div class="actions-stack">
+          <button type="button" class="btn" id="copy-summary-btn">複製訂單文字</button>
+          <a class="btn btn-line" id="line-official-link" href="https://lin.ee/NOm6cU8" target="_blank" rel="noopener">前往官方 LINE 傳送訂單</a>
+          <div class="copy-status" id="copy-status"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 分頁 2：訂購資訊（客人參考） -->
+    <div id="info-view" class="hidden">
+      <header>
+        <h1>訂購資訊</h1>
+        <p>下單前請先參考以下說明與作品照片</p>
+      </header>
+      <div id="info-blocks-container"></div>
+      <div class="card hidden" id="info-gallery-card">
+        <div class="title">蛋糕照片參考</div>
+        <div class="gallery-grid" id="info-gallery"></div>
+      </div>
+      <button type="button" class="btn" id="go-order-from-info-btn">前往填寫訂購單</button>
+    </div>
+
+    <!-- 分頁 3：後台登入 -->
+    <div id="login-view" class="hidden">
+      <header>
+        <h1>ADMIN LOGIN</h1>
+        <p>請輸入帳號密碼</p>
+      </header>
+      <div class="card">
+        <div class="field"><label>帳號</label><input type="text" id="admin-user" /></div>
+        <div class="field"><label>密碼</label><input type="password" id="admin-pass" /></div>
+        <div class="err" id="login-error">帳號或密碼錯誤</div>
+        <button type="button" class="btn" id="login-submit-btn" style="margin-top:8px;">登入</button>
+        <div style="text-align:center;margin-top:12px;">
+          <button type="button" class="btn btn-sm btn-outline" id="back-front-btn">返回訂購表單</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 分頁 4：後台設定 -->
+    <div id="admin-view" class="hidden">
+      <div class="row" style="align-items:center;margin-bottom:16px;">
+        <h2 style="color:var(--primary-dark);">後台設定</h2>
+        <button type="button" class="btn btn-sm btn-outline" id="logout-btn">登出</button>
+      </div>
+
+      <div class="card">
+        <div class="title">跨裝置同步（匯出 / 匯入 JSON 設定檔）</div>
+        <div class="hint" style="margin-bottom:10px;">
+          將目前的訂購資訊區塊、表單區塊順序、照片、選項與公休日匯出成 JSON 檔，再到其他裝置匯入即可同步。
+        </div>
+        <label class="checkbox-inline">
+          <input type="checkbox" id="export-include-orders" />
+          匯出時一併包含「訂單紀錄」
+        </label>
+        <div class="row">
+          <button type="button" class="btn btn-sm" id="export-json-btn">匯出設定檔 JSON</button>
+          <button type="button" class="btn btn-sm btn-outline" id="import-json-trigger-btn">匯入設定檔 JSON</button>
+          <input type="file" id="import-json-file" accept=".json,application/json" class="hidden" />
+        </div>
+        <div class="hint" id="sync-status" style="margin-top:8px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="title">表單區塊順序（可上下調整）</div>
+        <div class="hint">調整前台「取貨資訊、蛋糕規格與口味、其他資訊、加購項目與付款」的顯示與訂單文字順序。</div>
+        <div id="list-form-sections"></div>
+      </div>
+
+      <div class="card">
+        <div class="row" style="align-items:center;margin-bottom:10px;">
+          <div class="title" style="border:none;margin:0;padding:0;">訂購資訊區塊管理</div>
+          <button type="button" class="btn btn-sm" id="open-add-info-editor-btn">＋ 新增區塊</button>
+        </div>
+        <div class="hint">點擊「新增區塊」或「編輯」會開啟全螢幕雙欄編輯器，可即時預覽文字、按鍵連結與照片。</div>
+        <div id="list-info-blocks"></div>
+      </div>
+
+      <div class="card">
+        <div class="title">網站照片管理（可放網址或上傳圖片）</div>
+        <div class="row">
+          <input type="url" id="new-photo-url" placeholder="貼上圖片網址（https://...）" />
+          <button type="button" class="btn btn-sm" id="add-photo-url-btn">加入網址</button>
+        </div>
+        <div style="margin-top:8px;">
+          <input type="text" id="new-photo-caption" placeholder="照片說明（例如：6吋草莓蛋糕 / 漢堡盒）" />
+        </div>
+        <div style="margin-top:8px;">
+          <input type="file" id="new-photo-file" accept="image/*" />
+          <div class="hint">若用本機上傳，建議選較小的圖片避免超過瀏覽器儲存空間。</div>
+        </div>
+        <div id="list-photos"></div>
+      </div>
+
+      <div class="card">
+        <div class="title">官方 LINE 連結設定</div>
+        <div class="row">
+          <input type="url" id="admin-line-url" placeholder="https://lin.ee/NOm6cU8" />
+          <button type="button" class="btn btn-sm" id="save-line-url">儲存</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="title">鎖定公休日</div>
+        <div class="row"><input type="date" id="new-closed" /><button type="button" class="btn btn-sm" id="add-closed">新增</button></div>
+        <div id="list-closed"></div>
+      </div>
+      <div class="card">
+        <div class="title">取貨時段</div>
+        <div class="row"><input type="text" id="new-time" placeholder="14:00 - 15:00" /><button type="button" class="btn btn-sm" id="add-time">新增</button></div>
+        <div id="list-time"></div>
+      </div>
+      <div class="card">
+        <div class="title">尺寸（含「漢堡盒」限 1 種內餡）</div>
+        <div class="row"><input type="text" id="new-size" placeholder="6吋圓形 / 漢堡盒" /><button type="button" class="btn btn-sm" id="add-size">新增</button></div>
+        <div id="list-size"></div>
+      </div>
+      <div class="card">
+        <div class="title">內餡</div>
+        <div class="row"><input type="text" id="new-filling" placeholder="芋泥布丁" /><button type="button" class="btn btn-sm" id="add-filling">新增</button></div>
+        <div id="list-filling"></div>
+      </div>
+      <div class="card">
+        <div class="title">加購餐具選項</div>
+        <div class="row"><input type="text" id="new-cutlery" placeholder="例如：不加購 / 加購 1 份" /><button type="button" class="btn btn-sm" id="add-cutlery">新增</button></div>
+        <div id="list-cutlery"></div>
+      </div>
+      <div class="card">
+        <div class="title">自訂資訊欄位 / 選項</div>
+        <div class="row">
+          <input type="text" id="new-custom-label" placeholder="欄位名稱，例：保冷袋" />
+          <button type="button" class="btn btn-sm" id="add-custom-field">新增</button>
+        </div>
+        <div style="margin-top:8px;">
+          <input type="text" id="new-custom-options" placeholder="選項用逗號隔開（留空則為文字框）" />
+        </div>
+        <div id="list-custom-fields"></div>
+      </div>
+      <div class="card">
+        <div class="title">訂單紀錄</div>
+        <div id="list-orders"></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+const DEFAULT_LINE_URL = 'https://lin.ee/NOm6cU8';
+
+const SECTION_LABELS = {
+  pickup: '取貨資訊',
+  spec: '蛋糕規格與口味',
+  custom: '其他資訊',
+  addons: '加購項目與付款'
+};
+
+const DEFAULT_DATA = {
+  lineUrl: DEFAULT_LINE_URL,
+  formSectionOrder: ['pickup', 'spec', 'custom', 'addons'],
+  infoBlocks: [
+    {
+      id: 1,
+      mode: 'both',
+      title: '⚠️訂購注意事項⚠️',
+      text: '詢問蛋糕請附上：1.訂購日期 2.尺寸 3.造型圖',
+      html: '<ul><li>詢問蛋糕請附上：1.訂購日期 2.尺寸 3.造型圖</li><li>不提供蛋糕草稿圖，食用色素皆可能暈染以及舌頭染色介意者請購買純白蛋糕</li></ul>',
+      image: '',
+      imageAlt: '',
+      linkEnabled: false,
+      linkLabel: '了解更多',
+      linkType: 'url',
+      linkUrl: '',
+      linkPage: 'frontend'
+    }
+  ],
+  photos: [],
+  closedDates: [],
+  timeSlots: ['13:00 - 14:00', '14:00 - 16:00', '16:00 - 18:00'],
+  sizes: ['漢堡盒', '4吋加高', '6吋圓形', '8吋圓形'],
+  fillings: ['新鮮水果', '芋泥布丁', 'Oreo 脆片', '手工草莓醬'],
+  cutleryOptions: ['不加購', '加購 1 份', '加購 2 份', '加購 5 份'],
+  customFields: [],
+  orders: []
+};
+
+function plainTextToHtml(text) {
+  return String(text || '').split('\n').map(line => escapeHtml(line)).join('<br>');
+}
+
+function sanitizeHtml(html) {
+  const div = document.createElement('div');
+  div.innerHTML = String(html || '');
+  div.querySelectorAll('script, iframe, object, embed, link, style').forEach(el => el.remove());
+  div.querySelectorAll('*').forEach(el => {
+    Array.from(el.attributes).forEach(attr => {
+      const name = attr.name.toLowerCase();
+      if (name.startsWith('on') || (name === 'href' && /^\s*javascript:/i.test(attr.value))) {
+        el.removeAttribute(attr.name);
+      }
+    });
+  });
+  return div.innerHTML;
+}
+
+function normalizeData(parsed, fallbackOrders) {
+  const merged = Object.assign({}, JSON.parse(JSON.stringify(DEFAULT_DATA)), parsed || {});
+  ['closedDates', 'timeSlots', 'sizes', 'fillings', 'cutleryOptions', 'customFields', 'orders', 'photos', 'infoBlocks', 'formSectionOrder'].forEach(key => {
+    if (!Array.isArray(merged[key])) merged[key] = DEFAULT_DATA[key].slice();
+  });
+  merged.infoBlocks = merged.infoBlocks.map(b => Object.assign({
+    id: Date.now() + Math.random(),
+    mode: 'both',
+    title: '',
+    text: '',
+    html: '',
+    image: '',
+    imageAlt: '',
+    linkEnabled: false,
+    linkLabel: '了解更多',
+    linkType: 'url',
+    linkUrl: '',
+    linkPage: 'frontend'
+  }, b, {
+    html: b.html || plainTextToHtml(b.text || '')
+  }));
+  ['pickup', 'spec', 'custom', 'addons'].forEach(sec => {
+    if (!merged.formSectionOrder.includes(sec)) merged.formSectionOrder.push(sec);
+  });
+  merged.formSectionOrder = merged.formSectionOrder.filter(sec => ['pickup', 'spec', 'custom', 'addons'].includes(sec));
+  if (!merged.lineUrl) merged.lineUrl = DEFAULT_LINE_URL;
+  if (Array.isArray(fallbackOrders) && !Array.isArray(parsed?.orders)) merged.orders = fallbackOrders;
+  return merged;
+}
+
+let data = (() => {
+  try {
+    return normalizeData(JSON.parse(localStorage.getItem('cakeShopData') || '{}'));
+  } catch (e) {
+    return JSON.parse(JSON.stringify(DEFAULT_DATA));
+  }
+})();
+
+function saveData() {
+  try {
+    localStorage.setItem('cakeShopData', JSON.stringify(data));
+    return true;
+  } catch (e) {
+    alert('儲存空間已滿，建議改用圖片網址或刪除較大的照片。');
+    return false;
+  }
+}
+
+/* 漢堡選單與分頁切換 */
+const drawer = document.getElementById('drawer');
+const backdrop = document.getElementById('drawer-backdrop');
+function openDrawer() { drawer.classList.add('open'); backdrop.classList.add('open'); }
+function closeDrawer() { drawer.classList.remove('open'); backdrop.classList.remove('open'); }
+
+document.getElementById('menu-toggle-btn').addEventListener('click', openDrawer);
+document.getElementById('drawer-close-btn').addEventListener('click', closeDrawer);
+backdrop.addEventListener('click', closeDrawer);
+
+function showView(viewId) {
+  ['frontend-view', 'info-view', 'login-view', 'admin-view'].forEach(id => {
+    document.getElementById(id).classList.toggle('hidden', id !== viewId);
+  });
+  document.querySelectorAll('.drawer-item').forEach(btn => {
+    const nav = btn.dataset.nav;
+    const isActive = (nav === 'frontend' && viewId === 'frontend-view')
+      || (nav === 'info' && viewId === 'info-view')
+      || (nav === 'login' && (viewId === 'login-view' || viewId === 'admin-view'));
+    btn.classList.toggle('active', isActive);
+  });
+  closeDrawer();
+  window.scrollTo(0, 0);
+}
+
+document.querySelectorAll('.drawer-item').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const nav = btn.dataset.nav;
+    if (nav === 'frontend') { renderFrontend(); showView('frontend-view'); }
+    else if (nav === 'info') { renderInfoPage(); showView('info-view'); }
+    else if (nav === 'login') { document.getElementById('login-error').style.display = 'none'; showView('login-view'); }
+  });
+});
+
+document.getElementById('brand-home-btn').addEventListener('click', () => { renderFrontend(); showView('frontend-view'); });
+document.getElementById('go-order-from-info-btn').addEventListener('click', () => { renderFrontend(); showView('frontend-view'); });
+document.getElementById('back-front-btn').addEventListener('click', () => { renderFrontend(); showView('frontend-view'); });
+
+/* Portaly 風格雙欄編輯器 Modal */
+const infoModal = document.getElementById('info-editor-modal');
+let editingBlockIndex = -1;
+let editorUploadedDataUrl = '';
+
+function getEditorImageSrc() {
+  const url = document.getElementById('editor-image-url').value.trim();
+  return editorUploadedDataUrl || url || '';
+}
+
+function syncEditorControls() {
+  const mode = document.getElementById('editor-mode').value;
+  document.getElementById('editor-image-wrap').classList.toggle('hidden', mode === 'text');
+  document.getElementById('editor-text-wrap').classList.toggle('hidden', mode === 'image');
+
+  const linkEnabled = document.getElementById('editor-link-enabled').checked;
+  document.getElementById('editor-link-fields').classList.toggle('hidden', !linkEnabled);
+
+  const linkType = document.querySelector('input[name="editorLinkType"]:checked')?.value || 'url';
+  document.getElementById('editor-url-row').classList.toggle('hidden', linkType !== 'url');
+  document.getElementById('editor-link-page').classList.toggle('hidden', linkType !== 'page');
+
+  const thumbBox = document.getElementById('editor-thumb-box');
+  const imgSrc = getEditorImageSrc();
+  if (imgSrc) {
+    thumbBox.innerHTML = `<img src="${escapeHtml(imgSrc)}" alt="縮圖" />`;
+  } else {
+    thumbBox.textContent = '🖼';
+  }
+
+  const title = document.getElementById('editor-title').value.trim();
+  const html = sanitizeHtml(document.getElementById('editor-html').innerHTML);
+  const alt = document.getElementById('editor-image-alt').value.trim();
+  const hasText = html.replace(/<[^>]+>/g, '').trim().length > 0;
+  const linkLabel = document.getElementById('editor-link-label').value.trim() || '了解更多';
+
+  document.getElementById('editor-live-preview').innerHTML = `
+    ${title ? `<div class="title" style="margin-bottom:10px;">${escapeHtml(title)}</div>` : ''}
+    ${(mode === 'text' || mode === 'both') && hasText ? `<div class="info-body">${html}</div>` : ''}
+    ${linkEnabled ? `<div class="info-link-btn"><span>${escapeHtml(linkLabel)}</span><span>›</span></div>` : ''}
+    ${(mode === 'image' || mode === 'both') && imgSrc ? `<img class="info-block-img" src="${escapeHtml(imgSrc)}" alt="${escapeHtml(alt || title || '預覽圖片')}" />` : ''}
+    ${!title && !hasText && !imgSrc ? `<div class="hint">在左側編輯內容，這裡會即時預覽。</div>` : ''}
+  `;
+}
+
+function openInfoEditor(index) {
+  editingBlockIndex = index;
+  editorUploadedDataUrl = '';
+  document.getElementById('editor-image-file').value = '';
+
+  const b = index >= 0 ? data.infoBlocks[index] : null;
+  document.getElementById('editor-modal-title').textContent = b ? '編輯區塊' : '新增區塊';
+  document.getElementById('editor-mode').value = b?.mode || 'both';
+  document.getElementById('editor-title').value = b?.title || '';
+  document.getElementById('editor-html').innerHTML = sanitizeHtml(b?.html || plainTextToHtml(b?.text || ''));
+  document.getElementById('editor-image-alt').value = b?.imageAlt || '';
+
+  const isDataUrl = /^data:image\//i.test(b?.image || '');
+  if (isDataUrl) {
+    editorUploadedDataUrl = b.image;
+    document.getElementById('editor-image-url').value = '';
+  } else {
+    document.getElementById('editor-image-url').value = b?.image || '';
+  }
+
+  document.getElementById('editor-link-enabled').checked = Boolean(b?.linkEnabled);
+  document.getElementById('editor-link-label').value = b?.linkLabel || '了解更多';
+  const linkType = b?.linkType === 'page' ? 'page' : 'url';
+  document.querySelector(`input[name="editorLinkType"][value="${linkType}"]`).checked = true;
+  document.getElementById('editor-link-url').value = b?.linkUrl || '';
+  document.getElementById('editor-link-page').value = b?.linkPage || 'frontend';
+
+  syncEditorControls();
+  infoModal.classList.add('open');
+}
+
+function closeInfoEditor() {
+  infoModal.classList.remove('open');
+  editingBlockIndex = -1;
+  editorUploadedDataUrl = '';
+}
+
+document.getElementById('open-add-info-editor-btn').addEventListener('click', () => openInfoEditor(-1));
+document.getElementById('editor-cancel-btn').addEventListener('click', closeInfoEditor);
+
+['editor-mode', 'editor-title', 'editor-html', 'editor-image-alt', 'editor-link-enabled', 'editor-link-label', 'editor-link-page']
+  .forEach(id => {
+    const el = document.getElementById(id);
+    el.addEventListener(el.tagName === 'SELECT' || el.type === 'checkbox' ? 'change' : 'input', syncEditorControls);
+  });
+
+document.querySelectorAll('input[name="editorLinkType"]').forEach(r => r.addEventListener('change', syncEditorControls));
+
+document.getElementById('editor-image-url').addEventListener('input', () => {
+  if (document.getElementById('editor-image-url').value.trim()) editorUploadedDataUrl = '';
+  syncEditorControls();
+});
+
+document.getElementById('editor-replace-img-btn').addEventListener('click', () => document.getElementById('editor-image-file').click());
+document.getElementById('editor-crop-img-btn').addEventListener('click', () => {
+  const src = getEditorImageSrc();
+  if (!src) return alert('請先選擇或貼上圖片');
+  const img = new Image();
+  img.crossOrigin = 'anonymous';
+  img.onload = () => {
+    const size = Math.min(img.width, img.height);
+    const canvas = document.createElement('canvas');
+    canvas.width = 512; canvas.height = 512;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(img, (img.width - size) / 2, (img.height - size) / 2, size, size, 0, 0, 512, 512);
+    editorUploadedDataUrl = canvas.toDataURL('image/jpeg', 0.85);
+    document.getElementById('editor-image-url').value = '';
+    syncEditorControls();
+  };
+  img.onerror = () => alert('此圖片網址不支援瀏覽器裁切，建議改用本機上傳。');
+  img.src = src;
+});
+
+document.getElementById('editor-clear-image-btn').addEventListener('click', () => {
+  editorUploadedDataUrl = '';
+  document.getElementById('editor-image-url').value = '';
+  document.getElementById('editor-image-file').value = '';
+  syncEditorControls();
+});
+
+document.getElementById('editor-image-file').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    editorUploadedDataUrl = ev.target.result;
+    document.getElementById('editor-image-url').value = '';
+    syncEditorControls();
+  };
+  reader.readAsDataURL(file);
+});
+
+document.getElementById('editor-fetch-title-btn').addEventListener('click', () => {
+  const url = document.getElementById('editor-link-url').value.trim();
+  if (!url) return alert('請先輸入網址');
+  document.getElementById('editor-image-url').value = url;
+  editorUploadedDataUrl = '';
+  syncEditorControls();
+});
+
+document.querySelectorAll('.rte-toolbar .rte-btn[data-cmd]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const cmd = btn.dataset.cmd;
+    const val = btn.dataset.val || null;
+    document.getElementById('editor-html').focus();
+    if (cmd === 'createLink') {
+      const href = prompt('請輸入連結網址：', 'https://');
+      if (!href) return;
+      document.execCommand('createLink', false, href.trim());
+    } else {
+      document.execCommand(cmd, false, val);
+    }
+    syncEditorControls();
+  });
+});
+
+document.getElementById('editor-emoji-btn').addEventListener('click', () => {
+  const emoji = prompt('輸入要插入的表情符號：', '⚠️');
+  if (!emoji) return;
+  document.getElementById('editor-html').focus();
+  document.execCommand('insertText', false, emoji);
+  syncEditorControls();
+});
+
+document.getElementById('editor-inline-img-btn').addEventListener('click', () => {
+  const url = prompt('輸入內文圖片網址：', 'https://');
+  if (!url) return;
+  document.getElementById('editor-html').focus();
+  document.execCommand('insertHTML', false, `<img src="${escapeHtml(url.trim())}" style="max-width:100%;border-radius:8px;margin:6px 0;" />`);
+  syncEditorControls();
+});
+
+document.getElementById('editor-save-btn').addEventListener('click', () => {
+  const mode = document.getElementById('editor-mode').value;
+  const title = document.getElementById('editor-title').value.trim();
+  const html = sanitizeHtml(document.getElementById('editor-html').innerHTML);
+  const temp = document.createElement('div');
+  temp.innerHTML = html;
+  const text = (temp.innerText || '').trim();
+  const image = getEditorImageSrc();
+  const imageAlt = document.getElementById('editor-image-alt').value.trim();
+  const linkEnabled = document.getElementById('editor-link-enabled').checked;
+  const linkLabel = document.getElementById('editor-link-label').value.trim() || '了解更多';
+  const linkType = document.querySelector('input[name="editorLinkType"]:checked')?.value || 'url';
+  const linkUrl = document.getElementById('editor-link-url').value.trim();
+  const linkPage = document.getElementById('editor-link-page').value;
+
+  if (mode === 'image' && !image) return alert('請選擇或貼上圖片');
+  if (!title && !text && !image && !linkEnabled) return alert('請至少填寫標題、文字、圖片或按鍵連結');
+
+  const block = {
+    id: editingBlockIndex >= 0 ? data.infoBlocks[editingBlockIndex].id : Date.now(),
+    mode, title, text, html, image, imageAlt, linkEnabled, linkLabel, linkType, linkUrl, linkPage
+  };
+
+  const prevBlocks = JSON.parse(JSON.stringify(data.infoBlocks));
+  if (editingBlockIndex >= 0) data.infoBlocks[editingBlockIndex] = block;
+  else data.infoBlocks.push(block);
+
+  if (!saveData()) { data.infoBlocks = prevBlocks; return; }
+  renderInfoBlocksAdmin();
+  closeInfoEditor();
+});
+
+/* 匯出 / 匯入 JSON 設定檔 */
+document.getElementById('export-json-btn').addEventListener('click', () => {
+  const includeOrders = document.getElementById('export-include-orders').checked;
+  const payload = Object.assign({}, data, { _app: 'Mu.cake', _exportedAt: new Date().toISOString() });
+  if (!includeOrders) delete payload.orders;
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const today = new Date().toISOString().slice(0, 10);
+  a.href = url; a.download = `mu-cake-settings-${today}.json`;
+  document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+  document.getElementById('sync-status').textContent = `已匯出設定檔：mu-cake-settings-${today}.json`;
+});
+
+document.getElementById('import-json-trigger-btn').addEventListener('click', () => document.getElementById('import-json-file').click());
+document.getElementById('import-json-file').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const parsed = JSON.parse(ev.target.result);
+      if (!parsed || typeof parsed !== 'object') throw new Error('格式錯誤');
+      const hasOrders = Array.isArray(parsed.orders);
+      if (!confirm(hasOrders ? '確定要匯入此設定檔嗎？這將覆蓋目前裝置的設定與訂單紀錄。' : '確定要匯入此設定檔嗎？這將覆蓋目前裝置的設定（保留現有訂單紀錄）。')) {
+        e.target.value = ''; return;
+      }
+      const prevData = JSON.parse(JSON.stringify(data));
+      data = normalizeData(parsed, prevData.orders);
+      if (!saveData()) { data = prevData; return; }
+      renderAdmin(); renderFrontend();
+      document.getElementById('sync-status').textContent = `已成功匯入「${file.name}」，設定已同步更新！`;
+    } catch (err) {
+      alert('匯入失敗：請確認選擇的是正確的 JSON 設定檔。');
+    } finally { e.target.value = ''; }
+  };
+  reader.readAsText(file, 'utf-8');
+});
+
+/* 照片牆與訂購資訊渲染 */
+function renderGalleryInto(cardId, gridId) {
+  const card = document.getElementById(cardId);
+  const grid = document.getElementById(gridId);
+  if (!data.photos.length) { card.classList.add('hidden'); grid.innerHTML = ''; return; }
+  card.classList.remove('hidden');
+  grid.innerHTML = data.photos.map(p => `
+    <div class="photo-card">
+      <img src="${escapeHtml(p.src)}" alt="${escapeHtml(p.caption || '蛋糕照片')}" />
+      ${p.caption ? `<div class="photo-caption">${escapeHtml(p.caption)}</div>` : ''}
+    </div>
+  `).join('');
+}
+
+function renderInfoPage() {
+  const container = document.getElementById('info-blocks-container');
+  if (!data.infoBlocks.length) {
+    container.innerHTML = `<div class="card"><div class="hint">目前尚未新增訂購資訊。</div></div>`;
+  } else {
+    container.innerHTML = data.infoBlocks.map(block => {
+      const html = sanitizeHtml(block.html || plainTextToHtml(block.text || ''));
+      const showText = (block.mode === 'text' || block.mode === 'both') && html.replace(/<[^>]+>/g, '').trim();
+      const showImg = (block.mode === 'image' || block.mode === 'both') && (block.image || '').trim();
+      let linkHtml = '';
+      if (block.linkEnabled) {
+        if (block.linkType === 'page') {
+          const target = block.linkPage === 'info' ? 'info-view' : 'frontend-view';
+          linkHtml = `<button type="button" class="info-link-btn" style="width:100%;" onclick="showView('${target}')"><span>${escapeHtml(block.linkLabel || '了解更多')}</span><span>›</span></button>`;
+        } else if (block.linkUrl) {
+          linkHtml = `<a class="info-link-btn" href="${escapeHtml(block.linkUrl)}" target="_blank" rel="noopener"><span>${escapeHtml(block.linkLabel || '了解更多')}</span><span>›</span></a>`;
+        }
+      }
+      return `
+        <div class="card">
+          ${block.title ? `<div class="title">${escapeHtml(block.title)}</div>` : ''}
+          ${showText ? `<div class="info-body">${html}</div>` : ''}
+          ${linkHtml}
+          ${showImg ? `<img class="info-block-img" src="${escapeHtml(block.image)}" alt="${escapeHtml(block.imageAlt || block.title || '訂購資訊圖片')}" />` : ''}
+        </div>
+      `;
+    }).join('');
+  }
+  renderGalleryInto('info-gallery-card', 'info-gallery');
+}
+
+/* 前台區塊順序套用 */
+function applyFormSectionOrder() {
+  const container = document.getElementById('form-sections-container');
+  const map = {};
+  container.querySelectorAll('[data-section]').forEach(el => { map[el.dataset.section] = el; });
+  data.formSectionOrder.forEach(sec => { if (map[sec]) container.appendChild(map[sec]); });
+}
+
+function getMaxFillings() {
+  const sizeVal = document.getElementById('cake-size').value || '';
+  return sizeVal.includes('漢堡盒') ? 1 : 2;
+}
+
+function renderFrontend() {
+  applyFormSectionOrder();
+  renderGalleryInto('frontend-gallery-card', 'frontend-gallery');
+  document.getElementById('line-official-link').href = data.lineUrl || DEFAULT_LINE_URL;
+
+  const timeSelect = document.getElementById('order-time');
+  timeSelect.innerHTML = data.timeSlots.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
+
+  const sizeSelect = document.getElementById('cake-size');
+  const prevSize = sizeSelect.value;
+  sizeSelect.innerHTML = data.sizes.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+  if (data.sizes.includes(prevSize)) sizeSelect.value = prevSize;
+
+  renderFillingChips();
+
+  const cutleryWrap = document.getElementById('cutlery-chips');
+  cutleryWrap.innerHTML = data.cutleryOptions.map((c, idx) => `
+    <label class="chip"><input type="radio" name="cutlery" value="${escapeHtml(c)}" ${idx === 0 ? 'required' : ''} />${escapeHtml(c)}</label>
+  `).join('');
+  bindRadioChips(cutleryWrap);
+  bindRadioChips(document.getElementById('payment-chips'));
+  renderCustomFields();
+}
+
+function renderFillingChips() {
+  const max = getMaxFillings();
+  document.getElementById('filling-limit').textContent = `（最多可選 ${max} 種）`;
+  const list = document.getElementById('filling-list');
+  list.innerHTML = data.fillings.map(f => `
+    <label class="chip"><input type="checkbox" name="fillings" value="${escapeHtml(f)}" />${escapeHtml(f)}</label>
+  `).join('');
+  const checkboxes = list.querySelectorAll('input[type="checkbox"]');
+  checkboxes.forEach(cb => {
+    cb.addEventListener('change', () => {
+      const checked = list.querySelectorAll('input[type="checkbox"]:checked');
+      if (checked.length > getMaxFillings()) { cb.checked = false; return; }
+      list.querySelectorAll('.chip').forEach(chip => {
+        const input = chip.querySelector('input');
+        chip.classList.toggle('active', input.checked);
+        chip.classList.toggle('disabled', !input.checked && checked.length >= getMaxFillings());
+      });
+    });
+  });
+}
+
+function bindRadioChips(container) {
+  const chips = container.querySelectorAll('.chip');
+  chips.forEach(chip => {
+    const input = chip.querySelector('input[type="radio"]');
+    input.addEventListener('change', () => chips.forEach(c => c.classList.toggle('active', c.querySelector('input').checked)));
+  });
+}
+
+function renderCustomFields() {
+  const card = document.getElementById('custom-fields-card');
+  const container = document.getElementById('custom-fields-container');
+  if (!data.customFields.length) { card.classList.add('hidden'); container.innerHTML = ''; return; }
+  card.classList.remove('hidden');
+  container.innerHTML = data.customFields.map((field, idx) => {
+    if (field.options?.length) {
+      const opts = field.options.map(opt => `<label class="chip"><input type="radio" name="custom_${idx}" value="${escapeHtml(opt)}" />${escapeHtml(opt)}</label>`).join('');
+      return `<div class="field"><label>${escapeHtml(field.label)}</label><div class="chips" id="custom-chips-${idx}">${opts}</div></div>`;
+    }
+    return `<div class="field"><label>${escapeHtml(field.label)}</label><input type="text" id="custom-input-${idx}" placeholder="請輸入${escapeHtml(field.label)}" /></div>`;
+  }).join('');
+  data.customFields.forEach((field, idx) => {
+    if (field.options?.length) bindRadioChips(document.getElementById(`custom-chips-${idx}`));
+  });
+}
+
+document.getElementById('cake-size').addEventListener('change', renderFillingChips);
+document.getElementById('order-date').addEventListener('change', (e) => {
+  const err = document.getElementById('date-error');
+  if (data.closedDates.includes(e.target.value)) { err.style.display = 'block'; e.target.value = ''; }
+  else { err.style.display = 'none'; }
+});
+
+document.getElementById('order-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const dateVal = document.getElementById('order-date').value;
+  if (data.closedDates.includes(dateVal)) { document.getElementById('date-error').style.display = 'block'; return; }
+  const fillings = Array.from(document.querySelectorAll('input[name="fillings"]:checked')).map(el => el.value);
+  if (!fillings.length) { alert('請至少選擇 1 種內餡'); return; }
+
+  const timeVal = document.getElementById('order-time').value;
+  const nameVal = document.getElementById('customer-name').value.trim();
+  const phoneVal = document.getElementById('customer-phone').value.trim();
+  const sizeVal = document.getElementById('cake-size').value;
+  const letteringVal = document.getElementById('cake-lettering').value.trim() || '無';
+  const cutleryVal = document.querySelector('input[name="cutlery"]:checked')?.value || '未選擇';
+  const candleVal = document.getElementById('candle-name').value.trim() || '無';
+  const paymentVal = document.querySelector('input[name="payment"]:checked')?.value || '未選擇';
+  const notesVal = document.getElementById('order-notes').value.trim() || '無';
+
+  const customLines = data.customFields.map((field, idx) => {
+    let val = field.options?.length
+      ? (document.querySelector(`input[name="custom_${idx}"]:checked`)?.value || '未選擇')
+      : ((document.getElementById(`custom-input-${idx}`)?.value || '').trim() || '無');
+    return `${field.label}：${val}`;
+  });
+
+  const sectionParts = {
+    pickup: `取貨日期：${dateVal}\n取貨時段：${timeVal}\n訂購人：${nameVal}\n聯絡電話：${phoneVal}`,
+    spec: `尺寸：${sizeVal}\n內餡：${fillings.join('、')}\n蛋糕提字：${letteringVal}`,
+    custom: customLines.length ? customLines.join('\n') : '',
+    addons: `加購餐具：${cutleryVal}\n加購蠟燭：${candleVal}\n付款方式：${paymentVal}\n其他備註：${notesVal}`
+  };
+
+  const orderedText = data.formSectionOrder.map(sec => sectionParts[sec]).filter(Boolean).join('\n----------------\n');
+  const summary = `【Mu.cake 客製化蛋糕訂單】\n${orderedText}`;
+
+  document.getElementById('order-summary').value = summary;
+  document.getElementById('result-card').classList.remove('hidden');
+  document.getElementById('copy-status').textContent = '';
+
+  data.orders.unshift({ id: Date.now(), createdAt: new Date().toLocaleString('zh-TW'), text: summary });
+  saveData();
+  document.getElementById('result-card').scrollIntoView({ behavior: 'smooth' });
+});
+
+document.getElementById('copy-summary-btn').addEventListener('click', () => {
+  const ta = document.getElementById('order-summary');
+  const status = document.getElementById('copy-status');
+  navigator.clipboard.writeText(ta.value).then(() => {
+    status.textContent = '已複製！請點擊上方綠色按鈕前往官方 LINE 貼上傳送。';
+  }).catch(() => { ta.select(); document.execCommand('copy'); status.textContent = '已複製訂單文字！'; });
+});
+
+/* 登入與後台 */
+document.getElementById('login-submit-btn').addEventListener('click', () => {
+  const user = document.getElementById('admin-user').value.trim();
+  const pass = document.getElementById('admin-pass').value;
+  if (user === 'admin' && pass === '1234') {
+    document.getElementById('admin-user').value = '';
+    document.getElementById('admin-pass').value = '';
+    renderAdmin();
+    showView('admin-view');
+  } else { document.getElementById('login-error').style.display = 'block'; }
+});
+document.getElementById('logout-btn').addEventListener('click', () => { renderFrontend(); showView('frontend-view'); });
+
+function renderAdmin() {
+  document.getElementById('admin-line-url').value = data.lineUrl || DEFAULT_LINE_URL;
+  renderFormSectionsAdmin();
+  renderInfoBlocksAdmin();
+  renderPhotosAdmin();
+  renderSimpleList('list-closed', 'closedDates', false);
+  renderSimpleList('list-time', 'timeSlots', true);
+  renderSimpleList('list-size', 'sizes', true);
+  renderSimpleList('list-filling', 'fillings', true);
+  renderSimpleList('list-cutlery', 'cutleryOptions', true);
+  renderCustomFieldsAdmin();
+  renderOrdersAdmin();
+}
+
+function renderFormSectionsAdmin() {
+  const container = document.getElementById('list-form-sections');
+  container.innerHTML = data.formSectionOrder.map((sec, idx) => `
+    <div class="item">
+      <span class="item-text">${escapeHtml(SECTION_LABELS[sec] || sec)}</span>
+      <div class="item-actions">
+        <button type="button" class="btn btn-sm btn-outline" onclick="moveFormSection(${idx}, -1)" ${idx === 0 ? 'disabled' : ''}>↑</button>
+        <button type="button" class="btn btn-sm btn-outline" onclick="moveFormSection(${idx}, 1)" ${idx === data.formSectionOrder.length - 1 ? 'disabled' : ''}>↓</button>
+      </div>
+    </div>
+  `).join('');
+}
+window.moveFormSection = (idx, dir) => {
+  const target = idx + dir;
+  if (target < 0 || target >= data.formSectionOrder.length) return;
+  [data.formSectionOrder[idx], data.formSectionOrder[target]] = [data.formSectionOrder[target], data.formSectionOrder[idx]];
+  saveData(); renderFormSectionsAdmin(); applyFormSectionOrder();
+};
+
+function renderInfoBlocksAdmin() {
+  const container = document.getElementById('list-info-blocks');
+  if (!data.infoBlocks.length) { container.innerHTML = `<div class="hint" style="margin-top:8px;">尚未新增訂購資訊區塊</div>`; return; }
+  const modeText = { text: '僅文字', image: '僅照片', both: '文字＋照片' };
+  container.innerHTML = data.infoBlocks.map((b, idx) => `
+    <div class="item">
+      <span class="item-text">
+        <strong>${escapeHtml(b.title || '（無標題）')}</strong>
+        <span class="badge">${modeText[b.mode] || '文字＋照片'}</span>
+        ${b.text ? `<br><span class="hint">${escapeHtml(b.text.slice(0, 60))}${b.text.length > 60 ? '...' : ''}</span>` : ''}
+      </span>
+      <div class="item-actions">
+        <button type="button" class="btn btn-sm btn-outline" onclick="moveInfoBlock(${idx}, -1)" ${idx === 0 ? 'disabled' : ''}>↑</button>
+        <button type="button" class="btn btn-sm btn-outline" onclick="moveInfoBlock(${idx}, 1)" ${idx === data.infoBlocks.length - 1 ? 'disabled' : ''}>↓</button>
+        <button type="button" class="btn btn-sm btn-outline" onclick="openInfoEditor(${idx})">編輯</button>
+        <button type="button" class="btn btn-sm btn-danger" onclick="deleteInfoBlock(${idx})">刪除</button>
+      </div>
+    </div>
+  `).join('');
+}
+window.moveInfoBlock = (idx, dir) => {
+  const target = idx + dir;
+  if (target < 0 || target >= data.infoBlocks.length) return;
+  [data.infoBlocks[idx], data.infoBlocks[target]] = [data.infoBlocks[target], data.infoBlocks[idx]];
+  saveData(); renderInfoBlocksAdmin();
+};
+window.deleteInfoBlock = (idx) => {
+  if (!confirm('確定要刪除這個訂購資訊區塊嗎？')) return;
+  data.infoBlocks.splice(idx, 1); saveData(); renderInfoBlocksAdmin();
+};
+
+document.getElementById('add-photo-url-btn').addEventListener('click', () => {
+  const url = document.getElementById('new-photo-url').value.trim();
+  const caption = document.getElementById('new-photo-caption').value.trim();
+  if (!url) return;
+  data.photos.push({ src: url, caption });
+  document.getElementById('new-photo-url').value = '';
+  document.getElementById('new-photo-caption').value = '';
+  if (saveData()) renderPhotosAdmin();
+});
+
+document.getElementById('new-photo-file').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const caption = document.getElementById('new-photo-caption').value.trim();
+  const reader = new FileReader();
+  reader.onload = ev => {
+    data.photos.push({ src: ev.target.result, caption: caption || file.name });
+    document.getElementById('new-photo-caption').value = '';
+    e.target.value = '';
+    if (!saveData()) data.photos.pop();
+    renderPhotosAdmin();
+  };
+  reader.readAsDataURL(file);
+});
+
+function renderPhotosAdmin() {
+  const container = document.getElementById('list-photos');
+  if (!data.photos.length) { container.innerHTML = `<div class="hint" style="margin-top:8px;">尚未加入照片</div>`; return; }
+  container.innerHTML = data.photos.map((p, idx) => `
+    <div class="item">
+      <img src="${escapeHtml(p.src)}" alt="" style="width:48px;height:48px;object-fit:cover;border-radius:6px;flex-shrink:0;" />
+      <span class="item-text">${escapeHtml(p.caption || '無說明')}</span>
+      <div class="item-actions">
+        <button type="button" class="btn btn-sm btn-outline" onclick="movePhoto(${idx}, -1)" ${idx === 0 ? 'disabled' : ''}>↑</button>
+        <button type="button" class="btn btn-sm btn-outline" onclick="movePhoto(${idx}, 1)" ${idx === data.photos.length - 1 ? 'disabled' : ''}>↓</button>
+        <button type="button" class="btn btn-sm btn-outline" onclick="editPhotoCaption(${idx})">改說明</button>
+        <button type="button" class="btn btn-sm btn-danger" onclick="deletePhoto(${idx})">刪除</button>
+      </div>
+    </div>
+  `).join('');
+}
+window.movePhoto = (idx, dir) => { const t = idx + dir; if (t < 0 || t >= data.photos.length) return; [data.photos[idx], data.photos[t]] = [data.photos[t], data.photos[idx]]; saveData(); renderPhotosAdmin(); };
+window.editPhotoCaption = (idx) => { const u = prompt('請輸入照片說明：', data.photos[idx].caption || ''); if (u === null) return; data.photos[idx].caption = u.trim(); saveData(); renderPhotosAdmin(); };
+window.deletePhoto = (idx) => { if (!confirm('確定要刪除這張照片嗎？')) return; data.photos.splice(idx, 1); saveData(); renderPhotosAdmin(); };
+
+function renderSimpleList(containerId, key, editable) {
+  const container = document.getElementById(containerId);
+  if (!data[key].length) { container.innerHTML = `<div class="hint" style="margin-top:8px;">目前無資料</div>`; return; }
+  container.innerHTML = data[key].map((val, idx) => `
+    <div class="item">
+      <span class="item-text">${escapeHtml(val)}</span>
+      <div class="item-actions">
+        <button type="button" class="btn btn-sm btn-outline" onclick="moveItem('${key}', ${idx}, -1)" ${idx === 0 ? 'disabled' : ''}>↑</button>
+        <button type="button" class="btn btn-sm btn-outline" onclick="moveItem('${key}', ${idx}, 1)" ${idx === data[key].length - 1 ? 'disabled' : ''}>↓</button>
+        ${editable ? `<button type="button" class="btn btn-sm btn-outline" onclick="editItem('${key}', ${idx})">編輯</button>` : ''}
+        <button type="button" class="btn btn-sm btn-danger" onclick="deleteItem('${key}', ${idx})">刪除</button>
+      </div>
+    </div>
+  `).join('');
+}
+window.moveItem = (key, idx, dir) => { const t = idx + dir; if (t < 0 || t >= data[key].length) return; [data[key][idx], data[key][t]] = [data[key][t], data[key][idx]]; saveData(); renderAdmin(); };
+window.editItem = (key, idx) => { const u = prompt('請輸入新的名稱：', data[key][idx]); if (u !== null && u.trim() !== '') { data[key][idx] = u.trim(); saveData(); renderAdmin(); } };
+window.deleteItem = (key, idx) => { if (!confirm(`確定要刪除「${data[key][idx]}」嗎？`)) return; data[key].splice(idx, 1); saveData(); renderAdmin(); };
+
+function bindAddButton(btnId, inputId, key) {
+  document.getElementById(btnId).addEventListener('click', () => {
+    const input = document.getElementById(inputId); const val = input.value.trim();
+    if (!val) return; data[key].push(val); input.value = ''; saveData(); renderAdmin();
+  });
+}
+document.getElementById('save-line-url').addEventListener('click', () => { const val = document.getElementById('admin-line-url').value.trim(); if (!val) return; data.lineUrl = val; saveData(); alert('已儲存官方 LINE 連結'); });
+bindAddButton('add-closed', 'new-closed', 'closedDates');
+bindAddButton('add-time', 'new-time', 'timeSlots');
+bindAddButton('add-size', 'new-size', 'sizes');
+bindAddButton('add-filling', 'new-filling', 'fillings');
+bindAddButton('add-cutlery', 'new-cutlery', 'cutleryOptions');
+
+document.getElementById('add-custom-field').addEventListener('click', () => {
+  const label = document.getElementById('new-custom-label').value.trim();
+  if (!label) return;
+  const options = document.getElementById('new-custom-options').value.split(/[,，]/).map(s => s.trim()).filter(Boolean);
+  data.customFields.push({ label, options });
+  document.getElementById('new-custom-label').value = '';
+  document.getElementById('new-custom-options').value = '';
+  saveData(); renderAdmin();
+});
+
+function renderCustomFieldsAdmin() {
+  const container = document.getElementById('list-custom-fields');
+  if (!data.customFields.length) { container.innerHTML = `<div class="hint" style="margin-top:8px;">尚未新增自訂欄位</div>`; return; }
+  container.innerHTML = data.customFields.map((field, idx) => {
+    const desc = field.options?.length ? `選項：${field.options.join('、')}` : '類型：文字輸入框';
+    return `
+      <div class="item">
+        <span class="item-text"><strong>${escapeHtml(field.label)}</strong><br><span class="hint">${escapeHtml(desc)}</span></span>
+        <div class="item-actions">
+          <button type="button" class="btn btn-sm btn-outline" onclick="moveCustomField(${idx}, -1)" ${idx === 0 ? 'disabled' : ''}>↑</button>
+          <button type="button" class="btn btn-sm btn-outline" onclick="moveCustomField(${idx}, 1)" ${idx === data.customFields.length - 1 ? 'disabled' : ''}>↓</button>
+          <button type="button" class="btn btn-sm btn-outline" onclick="editCustomField(${idx})">編輯</button>
+          <button type="button" class="btn btn-sm btn-danger" onclick="deleteCustomField(${idx})">刪除</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+window.moveCustomField = (idx, dir) => { const t = idx + dir; if (t < 0 || t >= data.customFields.length) return; [data.customFields[idx], data.customFields[t]] = [data.customFields[t], data.customFields[idx]]; saveData(); renderAdmin(); };
+window.editCustomField = (idx) => {
+  const field = data.customFields[idx];
+  const newLabel = prompt('請修改欄位名稱：', field.label); if (newLabel === null || !newLabel.trim()) return;
+  const newOpts = prompt('請修改選項（用逗號隔開，留空則為文字框）：', (field.options || []).join(',')); if (newOpts === null) return;
+  data.customFields[idx] = { label: newLabel.trim(), options: newOpts.split(/[,，]/).map(s => s.trim()).filter(Boolean) };
+  saveData(); renderAdmin();
+};
+window.deleteCustomField = (idx) => { if (!confirm(`確定要刪除「${data.customFields[idx].label}」嗎？`)) return; data.customFields.splice(idx, 1); saveData(); renderAdmin(); };
+
+function renderOrdersAdmin() {
+  const container = document.getElementById('list-orders');
+  if (!data.orders.length) { container.innerHTML = `<div class="hint" style="margin-top:8px;">目前尚無訂單紀錄</div>`; return; }
+  container.innerHTML = data.orders.map((order, idx) => `
+    <div class="order-card">
+      <div class="order-card-head">
+        <span>${escapeHtml(order.createdAt || '')}</span>
+        <button type="button" class="btn btn-sm btn-danger" onclick="deleteOrder(${idx})">刪除</button>
+      </div>
+      <div>${escapeHtml(order.text)}</div>
+    </div>
+  `).join('');
+}
+window.deleteOrder = (idx) => { if (!confirm('確定要刪除這筆訂單紀錄嗎？')) return; data.orders.splice(idx, 1); saveData(); renderOrdersAdmin(); };
+
+function escapeHtml(str) {
+  return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+renderFrontend();
+</script>
+</body>
+</html>

@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>奶白訂單行事曆</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
@@ -23,11 +23,44 @@
     }
     .calendar-cell {
       min-height: 112px;
+      min-width: 0;
+      overflow: hidden;
       transition: background-color 0.2s ease;
     }
     @media (max-width: 768px) {
       .calendar-cell {
         min-height: 78px;
+      }
+    }
+    @media (max-width: 640px) {
+      input, select, textarea {
+        font-size: 16px;
+      }
+      .calendar-cell {
+        min-height: 72px;
+        padding: 4px 2px;
+        gap: 3px;
+      }
+      .calendar-cell > div:first-child {
+        margin-bottom: 0;
+      }
+      .calendar-cell .event-pill {
+        padding: 2px 3px;
+        border-radius: 5px;
+        font-size: 9px;
+      }
+      #dayListModal, #orderModal {
+        align-items: flex-end;
+        padding: 8px;
+        padding-bottom: max(8px, env(safe-area-inset-bottom));
+      }
+      #dayListModal > div, #orderModal > div {
+        width: 100%;
+        max-height: calc(100vh - 16px - env(safe-area-inset-top));
+        max-height: calc(100dvh - 16px - env(safe-area-inset-top));
+      }
+      #orderModal form {
+        padding: 16px;
       }
     }
     .event-pill {
@@ -349,6 +382,7 @@
     const monthTitle = document.getElementById("monthTitle");
     const calendarGrid = document.getElementById("calendarGrid");
     const tagList = document.getElementById("tagList");
+    const compactCalendarQuery = window.matchMedia("(max-width: 640px)");
 
     const dayListModal = document.getElementById("dayListModal");
     const dayListTitle = document.getElementById("dayListTitle");
@@ -608,7 +642,8 @@
 
         cell.appendChild(dayHeader);
 
-        const maxShow = 3;
+        const isCompact = compactCalendarQuery.matches;
+        const maxShow = isCompact ? 1 : 3;
         dayOrders.slice(0, maxShow).forEach(order => {
           const tag = tags.find(t => t.id === order.tagId) || { color: "#C5BEB5" };
           const pill = document.createElement("div");
@@ -623,12 +658,19 @@
         if (dayOrders.length > maxShow) {
           const more = document.createElement("div");
           more.className = "text-[10px] text-[#A89A8E] pl-1 font-medium";
-          more.textContent = `+ 還有 ${dayOrders.length - maxShow} 筆...`;
+          more.textContent = isCompact
+            ? `+${dayOrders.length - maxShow} 筆`
+            : `+ 還有 ${dayOrders.length - maxShow} 筆...`;
           cell.appendChild(more);
         }
 
         calendarGrid.appendChild(cell);
       }
+    }
+    if (compactCalendarQuery.addEventListener) {
+      compactCalendarQuery.addEventListener("change", renderCalendar);
+    } else {
+      compactCalendarQuery.addListener(renderCalendar);
     }
 
     // =====================================================

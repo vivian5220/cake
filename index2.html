@@ -235,14 +235,17 @@
       </div>
 
       <main class="order-2 bg-white rounded-3xl soft-shadow border border-[#EFEAE1] overflow-hidden flex flex-col">
-        <div class="px-5 py-4 md:px-7 md:py-5 border-b border-[#F2ECE2] flex items-center justify-between bg-[#FFFEFC]">
+        <div class="px-5 py-4 md:px-7 md:py-5 border-b border-[#F2ECE2] flex items-center justify-between bg-[#FFFEFC] gap-2 flex-wrap">
           <div class="flex items-center gap-3">
             <h2 id="monthTitle" class="text-xl font-bold tracking-wide text-[#574C45]"></h2>
             <button id="todayBtn" class="text-xs font-medium px-3 py-1 rounded-full bg-[#F5EFE6] hover:bg-[#EAE1D3] text-[#7D6C5D] transition">
               今天
             </button>
           </div>
-          <div class="flex items-center gap-1.5">
+          <div class="flex items-center gap-2">
+            <span class="hidden sm:inline-flex items-center gap-1 text-[11px] text-[#9E9288] bg-[#FAF7F2] px-2.5 py-1 rounded-full border border-[#EFEAE1]">
+              <span class="text-[#DF9F9F] font-bold">🛌 公休</span> 點擊日期旁「休」可切換
+            </span>
             <button id="prevMonthBtn" class="w-9 h-9 rounded-full hover:bg-[#F5EFE6] flex items-center justify-center text-[#8C7B6B] text-lg transition">‹</button>
             <button id="nextMonthBtn" class="w-9 h-9 rounded-full hover:bg-[#F5EFE6] flex items-center justify-center text-[#8C7B6B] text-lg transition">›</button>
           </div>
@@ -429,12 +432,12 @@
     <!-- 1️⃣ 當天所有訂單列表 Modal -->
     <div id="dayListModal" class="fixed inset-0 bg-[#4A3F37]/30 backdrop-blur-[3px] hidden items-center justify-center p-4 z-40">
       <div class="bg-[#FFFEFC] rounded-3xl shadow-xl w-full max-w-md max-h-[85vh] flex flex-col overflow-hidden border border-[#EFEAE1]">
-        <div class="px-6 py-4 border-b border-[#F2ECE2] flex items-center justify-between bg-[#FAF7F2]/60">
-          <div>
-            <h3 id="dayListTitle" class="font-bold text-lg text-[#574C45]"></h3>
-            <p id="dayListSubtitle" class="text-xs text-[#9E9288] mt-0.5"></p>
+        <div class="px-6 py-4 border-b border-[#F2ECE2] flex items-start justify-between gap-2 bg-[#FAF7F2]/60">
+          <div class="min-w-0">
+            <div id="dayListTitle" class="font-bold text-lg text-[#574C45]"></div>
+            <p id="dayListSubtitle" class="text-xs text-[#9E9288] mt-1"></p>
           </div>
-          <button id="closeDayListBtn" class="w-8 h-8 rounded-full hover:bg-[#EFEAE1] text-[#9E9288] text-xl leading-none flex items-center justify-center transition">&times;</button>
+          <button id="closeDayListBtn" class="w-8 h-8 rounded-full hover:bg-[#EFEAE1] text-[#9E9288] text-xl leading-none flex items-center justify-center transition flex-shrink-0">&times;</button>
         </div>
 
         <div id="dayListContainer" class="p-5 space-y-3 overflow-y-auto flex-1"></div>
@@ -662,6 +665,7 @@
     let tags = [...DEFAULT_TAGS];
     let orders = [];
     let customCalendars = [];
+    let holidays = new Set();
     let activeTagIds = new Set(DEFAULT_TAGS.map(t => t.id));
 
     let selectedDayStr = "";
@@ -1094,10 +1098,12 @@
           tags = Array.isArray(data.tags) && data.tags.length ? data.tags : [...DEFAULT_TAGS];
           orders = Array.isArray(data.orders) ? data.orders : [];
           customCalendars = Array.isArray(data.customCalendars) ? data.customCalendars : [];
+          holidays = new Set(Array.isArray(data.holidays) ? data.holidays : []);
         } else {
           tags = [...DEFAULT_TAGS];
           orders = [];
           customCalendars = [];
+          holidays = new Set();
           saveWorkspace();
         }
         syncActiveTags();
@@ -1109,13 +1115,29 @@
     }
 
     async function saveWorkspace() {
-      const payload = { tags, orders, customCalendars, updatedAt: Date.now() };
+      const payload = {
+        tags,
+        orders,
+        customCalendars,
+        holidays: [...holidays],
+        updatedAt: Date.now()
+      };
       try {
         await setDoc(doc(db, "workspaces", workspaceId), payload);
       } catch (err) {
         console.error("儲存失敗：", err);
         alert("雲端儲存失敗，請確認 Firebase Firestore 規則是否已開放讀寫。");
       }
+    }
+
+    async function toggleHoliday(dateStr) {
+      if (holidays.has(dateStr)) {
+        holidays.delete(dateStr);
+      } else {
+        holidays.add(dateStr);
+      }
+      renderAll();
+      await saveWorkspace();
     }
 
     function syncActiveTags() {
@@ -1434,22 +1456,45 @@
 
         const dateStr = formatDate(cellYear, cellMonth, dayNum);
         const isToday = dateStr === todayStr;
+        const isHoliday = holidays.has(dateStr);
 
         const cell = document.createElement("div");
-        cell.className = `calendar-cell p-1.5 md:p-2 flex flex-col gap-1 cursor-pointer hover:bg-[#FAF7F2] ${
-          isCurrentMonth ? "bg-white" : "bg-[#FAF8F5] text-[#C7BDB2]"
+        cell.className = `calendar-cell p-1.5 md:p-2 flex flex-col gap-1 cursor-pointer transition ${
+          isHoliday
+            ? "bg-[#FDF6F4] hover:bg-[#FAEDE9]"
+            : isCurrentMonth
+              ? "bg-white hover:bg-[#FAF7F2]"
+              : "bg-[#FAF8F5] text-[#C7BDB2] hover:bg-[#FAF7F2]"
         }`;
         cell.onclick = () => openDayListModal(dateStr);
 
         const dayHeader = document.createElement("div");
-        dayHeader.className = "flex items-center justify-between mb-0.5";
+        dayHeader.className = "flex items-center justify-between gap-1 mb-0.5";
+
+        const leftGroup = document.createElement("div");
+        leftGroup.className = "flex items-center gap-1 min-w-0";
 
         const dayLabel = document.createElement("div");
-        dayLabel.className = `text-xs font-medium w-6 h-6 flex items-center justify-center rounded-full ${
-          isToday ? "bg-[#C8B29D] text-white" : ""
+        dayLabel.className = `text-xs font-medium w-6 h-6 flex items-center justify-center rounded-full flex-shrink-0 ${
+          isToday ? "bg-[#C8B29D] text-white" : isHoliday ? "text-[#C47E7E] font-bold" : ""
         }`;
         dayLabel.textContent = dayNum;
-        dayHeader.appendChild(dayLabel);
+        leftGroup.appendChild(dayLabel);
+
+        const holidayBtn = document.createElement("button");
+        holidayBtn.type = "button";
+        holidayBtn.title = isHoliday ? "取消公休日" : "設為公休日";
+        holidayBtn.className = isHoliday
+          ? "text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-[#DF9F9F] text-white shadow-2xs hover:bg-[#CF8B8B] transition flex-shrink-0"
+          : "text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-[#F5EFE6]/70 text-[#B5AAA0] hover:bg-[#EFEAE1] hover:text-[#7D6C5D] transition flex-shrink-0";
+        holidayBtn.textContent = isHoliday ? "🛌 公休" : "休";
+        holidayBtn.onclick = (e) => {
+          e.stopPropagation();
+          toggleHoliday(dateStr);
+        };
+        leftGroup.appendChild(holidayBtn);
+
+        dayHeader.appendChild(leftGroup);
 
         const dayOrders = orders
           .filter(o => o.date === dateStr && activeTagIds.has(o.tagId))
@@ -1457,7 +1502,7 @@
 
         if (dayOrders.length > 0) {
           const countBadge = document.createElement("span");
-          countBadge.className = "hidden md:inline-block text-[10px] text-[#B0A397] bg-[#F5EFE6] px-1.5 py-0.5 rounded-full";
+          countBadge.className = "hidden md:inline-block text-[10px] text-[#B0A397] bg-[#F5EFE6] px-1.5 py-0.5 rounded-full flex-shrink-0";
           countBadge.textContent = `${dayOrders.length}筆`;
           dayHeader.appendChild(countBadge);
         }
@@ -1500,22 +1545,39 @@
     }
 
     function renderDayList(dateStr) {
-      dayListTitle.textContent = formatDisplayDate(dateStr);
+      const isHoliday = holidays.has(dateStr);
+      dayListTitle.innerHTML = `
+        <div class="flex items-center flex-wrap gap-2">
+          <span>${formatDisplayDate(dateStr)}</span>
+          <button type="button" id="modalToggleHolidayBtn"
+            class="text-xs font-bold px-2.5 py-0.5 rounded-full transition ${
+              isHoliday
+                ? "bg-[#DF9F9F] text-white hover:bg-[#CF8B8B]"
+                : "bg-[#F5EFE6] text-[#8C7B6B] hover:bg-[#EAE1D3]"
+            }">
+            ${isHoliday ? "🛌 公休日（點擊取消）" : "＋ 設為公休日"}
+          </button>
+        </div>
+      `;
+      document.getElementById("modalToggleHolidayBtn").onclick = () => toggleHoliday(dateStr);
+
       const dayOrders = orders
         .filter(o => o.date === dateStr)
         .sort((a, b) => (a.time || "").localeCompare(b.time || ""));
 
       dayListSubtitle.textContent = dayOrders.length
         ? `共有 ${dayOrders.length} 筆訂單，點擊卡片查看內容`
-        : "這天還沒有安排訂單喔";
+        : isHoliday
+          ? "這天已設為公休日，也可視需要新增訂單"
+          : "這天還沒有安排訂單喔";
 
       dayListContainer.innerHTML = "";
 
       if (dayOrders.length === 0) {
         dayListContainer.innerHTML = `
           <div class="py-10 text-center text-[#B5AAA0] text-sm">
-            <div class="text-3xl mb-2">☕</div>
-            點擊下方按鈕新增第一筆訂單吧
+            <div class="text-3xl mb-2">${isHoliday ? "🛌" : "☕"}</div>
+            ${isHoliday ? "今天是公休日，好好休息吧" : "點擊下方按鈕新增第一筆訂單吧"}
           </div>
         `;
         return;

@@ -22,12 +22,12 @@
       color: var(--cocoa-text);
     }
     .calendar-cell {
-      min-height: 112px;
+      min-height: 122px;
       transition: background-color 0.2s ease;
     }
     @media (max-width: 768px) {
       .calendar-cell {
-        min-height: 78px;
+        min-height: 84px;
       }
     }
     .event-pill {
@@ -251,9 +251,12 @@
               今天
             </button>
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
             <span class="hidden sm:inline-flex items-center gap-1 text-[11px] text-[#9E9288] bg-[#FAF7F2] px-2.5 py-1 rounded-full border border-[#EFEAE1]">
-              <span class="text-[#DF9F9F] font-bold">🛌 公休</span> 點擊日期可設定或取消
+              🍰 每格自動統計尺寸與內餡
+            </span>
+            <span class="hidden sm:inline-flex items-center gap-1 text-[11px] text-[#9E9288] bg-[#FAF7F2] px-2.5 py-1 rounded-full border border-[#EFEAE1]">
+              <span class="text-[#DF9F9F] font-bold">🛌 公休</span> 點擊日期可設定
             </span>
             <button id="prevMonthBtn" class="w-9 h-9 rounded-full hover:bg-[#F5EFE6] flex items-center justify-center text-[#8C7B6B] text-lg transition">‹</button>
             <button id="nextMonthBtn" class="w-9 h-9 rounded-full hover:bg-[#F5EFE6] flex items-center justify-center text-[#8C7B6B] text-lg transition">›</button>
@@ -584,9 +587,9 @@
       </div>
     </div>
 
-    <!-- 1️⃣ 當天所有訂單列表 Modal -->
+    <!-- 1️⃣ 當天所有訂單列表 Modal（含尺寸與內餡統計） -->
     <div id="dayListModal" class="fixed inset-0 bg-[#4A3F37]/30 backdrop-blur-[3px] hidden items-center justify-center p-4 z-40">
-      <div class="bg-[#FFFEFC] rounded-3xl shadow-xl w-full max-w-md max-h-[85vh] flex flex-col overflow-hidden border border-[#EFEAE1]">
+      <div class="bg-[#FFFEFC] rounded-3xl shadow-xl w-full max-w-lg max-h-[88vh] flex flex-col overflow-hidden border border-[#EFEAE1]">
         <div class="px-6 py-4 border-b border-[#F2ECE2] flex items-start justify-between gap-2 bg-[#FAF7F2]/60">
           <div class="min-w-0">
             <div id="dayListTitle" class="font-bold text-lg text-[#574C45]"></div>
@@ -594,6 +597,9 @@
           </div>
           <button id="closeDayListBtn" class="w-8 h-8 rounded-full hover:bg-[#EFEAE1] text-[#9E9288] text-xl leading-none flex items-center justify-center transition flex-shrink-0">&times;</button>
         </div>
+
+        <!-- 當天備料統計區 -->
+        <div id="dayStatsSummary" class="px-6 py-3 bg-[#FAF7F2] border-b border-[#F2ECE2] space-y-2"></div>
 
         <div id="dayListContainer" class="p-5 space-y-3 overflow-y-auto flex-1"></div>
 
@@ -649,7 +655,7 @@
 
           <div>
             <label class="block text-xs font-medium text-[#8C7B6B] mb-1.5">訂單標題 / 客戶名稱 *</label>
-            <input id="orderTitle" type="text" required placeholder="例如：林小姐 - 6吋芋泥布丁蛋糕"
+            <input id="orderTitle" type="text" required placeholder="例如：林小姐 - 蛋糕訂單"
               class="w-full px-3.5 py-2.5 text-sm rounded-2xl bg-[#FAF7F2] border border-[#E9E2D7] text-[#574C45] focus:outline-none focus:ring-2 focus:ring-[#D7C3B0]" />
           </div>
 
@@ -663,6 +669,36 @@
               <label class="block text-xs font-medium text-[#8C7B6B] mb-1.5">時間（選填）</label>
               <input id="orderTime" type="time"
                 class="w-full px-3.5 py-2 text-sm rounded-2xl bg-[#FAF7F2] border border-[#E9E2D7] text-[#574C45] focus:outline-none focus:ring-2 focus:ring-[#D7C3B0]" />
+            </div>
+          </div>
+
+          <!-- 尺寸選擇 -->
+          <div>
+            <label class="block text-xs font-medium text-[#8C7B6B] mb-1.5">尺寸</label>
+            <input type="hidden" id="orderSize" value="" />
+            <div id="orderSizeButtons" class="grid grid-cols-5 gap-1.5">
+              <button type="button" data-size="" class="size-btn py-2 text-xs font-bold rounded-xl border transition">未指定</button>
+              <button type="button" data-size="漢堡盒" class="size-btn py-2 text-xs font-bold rounded-xl border transition">漢堡盒</button>
+              <button type="button" data-size="4" class="size-btn py-2 text-xs font-bold rounded-xl border transition">4 吋</button>
+              <button type="button" data-size="6" class="size-btn py-2 text-xs font-bold rounded-xl border transition">6 吋</button>
+              <button type="button" data-size="8" class="size-btn py-2 text-xs font-bold rounded-xl border transition">8 吋</button>
+            </div>
+          </div>
+
+          <!-- 內餡選擇（完全由使用者自行新增、可複選、可移除） -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <label class="block text-xs font-medium text-[#8C7B6B]">內餡（可複選）</label>
+              <span class="text-[11px] text-[#A99D93]">會自動列入每日備料統計</span>
+            </div>
+            <div id="orderFillingChips" class="flex flex-wrap gap-1.5"></div>
+            <div class="flex gap-2">
+              <input id="newFillingInput" type="text" placeholder="輸入您要新增的內餡名稱..."
+                class="flex-1 text-xs px-3 py-2 rounded-xl bg-[#FAF7F2] border border-[#E9E2D7] text-[#574C45] focus:outline-none focus:ring-2 focus:ring-[#D7C3B0]" />
+              <button type="button" id="addFillingBtn"
+                class="px-3 py-2 text-xs font-bold rounded-xl bg-[#F5EFE6] hover:bg-[#EAE1D3] text-[#7D6C5D] transition flex-shrink-0">
+                ＋ 加入
+              </button>
             </div>
           </div>
 
@@ -788,6 +824,9 @@
       { id: "other", name: "其他" }
     ];
 
+    // 內餡完全清空，由使用者自行新增
+    const DEFAULT_FILLINGS = [];
+
     const MAIN_ADMIN_USERNAME = "mucake";
     const SESSION_KEY = "order_cal_session_user";
 
@@ -833,11 +872,16 @@
     let holidays = new Set();
     let activeTagIds = new Set(DEFAULT_TAGS.map(t => t.id));
 
+    // 內餡清單（每個帳號獨立，預設為空）
+    let fillingOptions = [];
+    let fillingsInitialized = true;
+    let selectedOrderFillings = [];
+
     // 訂貨系統資料（每個帳號獨立）
     let purchaseCategories = [...DEFAULT_PURCHASE_CATS];
     let purchaseItems = [];
-    let purchaseStatusFilter = "all"; // "all" | "pending" | "received"
-    let purchaseCatFilter = "all"; // "all" | catId
+    let purchaseStatusFilter = "all";
+    let purchaseCatFilter = "all";
 
     let selectedDayStr = "";
     let currentViewingOrder = null;
@@ -955,6 +999,7 @@
     const dayListModal = document.getElementById("dayListModal");
     const dayListTitle = document.getElementById("dayListTitle");
     const dayListSubtitle = document.getElementById("dayListSubtitle");
+    const dayStatsSummary = document.getElementById("dayStatsSummary");
     const dayListContainer = document.getElementById("dayListContainer");
 
     const orderViewModal = document.getElementById("orderViewModal");
@@ -963,6 +1008,10 @@
 
     const orderModal = document.getElementById("orderModal");
     const orderForm = document.getElementById("orderForm");
+    const orderSizeInput = document.getElementById("orderSize");
+    const orderFillingChips = document.getElementById("orderFillingChips");
+    const newFillingInput = document.getElementById("newFillingInput");
+    const addFillingBtn = document.getElementById("addFillingBtn");
     const orderTagSelect = document.getElementById("orderTag");
     const orderAmountInput = document.getElementById("orderAmount");
     const orderPaidInput = document.getElementById("orderPaid");
@@ -976,6 +1025,109 @@
 
     const lightboxModal = document.getElementById("lightboxModal");
     const lightboxImg = document.getElementById("lightboxImg");
+
+    function formatSizeLabel(size) {
+      if (!size) return "";
+      if (size === "漢堡盒") return "漢堡盒";
+      return `${size}吋`;
+    }
+
+    function computeDayStats(dayOrders) {
+      const sizeCounts = {};
+      const fillingCounts = {};
+
+      dayOrders.forEach(order => {
+        if (order.size) {
+          const label = formatSizeLabel(order.size);
+          sizeCounts[label] = (sizeCounts[label] || 0) + 1;
+        }
+        const fillings = Array.isArray(order.fillings) ? order.fillings : [];
+        fillings.forEach(f => {
+          const clean = String(f || "").trim();
+          if (clean) fillingCounts[clean] = (fillingCounts[clean] || 0) + 1;
+        });
+      });
+
+      return { sizeCounts, fillingCounts };
+    }
+
+    // 尺寸按鈕互動
+    function setOrderSize(size) {
+      orderSizeInput.value = size || "";
+      document.querySelectorAll(".size-btn").forEach(btn => {
+        const active = (btn.dataset.size || "") === (size || "");
+        btn.className = active
+          ? "size-btn py-2 text-xs font-bold rounded-xl border border-[#C8B29D] bg-[#C8B29D] text-white transition"
+          : "size-btn py-2 text-xs font-bold rounded-xl border border-[#E9E2D7] bg-[#FAF7F2] text-[#7D6C5D] hover:bg-[#F2ECE2] transition";
+      });
+    }
+
+    document.querySelectorAll(".size-btn").forEach(btn => {
+      btn.onclick = () => setOrderSize(btn.dataset.size || "");
+    });
+
+    // 內餡晶片渲染、新增與刪除
+    function renderFillingChips() {
+      orderFillingChips.innerHTML = "";
+      if (!fillingOptions.length) {
+        orderFillingChips.innerHTML = `<span class="text-[11px] text-[#A99D93]">尚未新增內餡，請在下方輸入並按「＋ 加入」</span>`;
+        return;
+      }
+      fillingOptions.forEach(filling => {
+        const active = selectedOrderFillings.includes(filling);
+        const wrap = document.createElement("div");
+        wrap.className = `inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs transition ${
+          active
+            ? "bg-[#A9C3B6] text-white font-bold"
+            : "bg-[#FAF7F2] text-[#7D6C5D] border border-[#E9E2D7] font-medium"
+        }`;
+
+        const selectBtn = document.createElement("button");
+        selectBtn.type = "button";
+        selectBtn.textContent = active ? `✓ ${filling}` : filling;
+        selectBtn.onclick = () => {
+          if (active) {
+            selectedOrderFillings = selectedOrderFillings.filter(f => f !== filling);
+          } else {
+            selectedOrderFillings.push(filling);
+          }
+          renderFillingChips();
+        };
+
+        const rmBtn = document.createElement("button");
+        rmBtn.type = "button";
+        rmBtn.textContent = "×";
+        rmBtn.title = "刪除此內餡選項";
+        rmBtn.className = "opacity-70 hover:opacity-100 leading-none pl-0.5";
+        rmBtn.onclick = async (e) => {
+          e.stopPropagation();
+          fillingOptions = fillingOptions.filter(f => f !== filling);
+          selectedOrderFillings = selectedOrderFillings.filter(f => f !== filling);
+          fillingsInitialized = true;
+          renderFillingChips();
+          await saveWorkspace();
+        };
+
+        wrap.appendChild(selectBtn);
+        wrap.appendChild(rmBtn);
+        orderFillingChips.appendChild(wrap);
+      });
+    }
+
+    addFillingBtn.onclick = async () => {
+      const val = newFillingInput.value.trim();
+      if (!val) return;
+      if (!fillingOptions.includes(val)) {
+        fillingOptions.push(val);
+        fillingsInitialized = true;
+        await saveWorkspace();
+      }
+      if (!selectedOrderFillings.includes(val)) {
+        selectedOrderFillings.push(val);
+      }
+      newFillingInput.value = "";
+      renderFillingChips();
+    };
 
     async function ensureAdminAccount() {
       const adminRef = doc(db, "users", MAIN_ADMIN_USERNAME);
@@ -1096,7 +1248,6 @@
           : "bg-white border-[#EFEAE1] text-[#5F8570] hover:bg-[#F3F8F5]"
       }`;
 
-      // 分類按鈕列
       purchaseCatTabs.innerHTML = "";
       const allCatBtn = document.createElement("button");
       allCatBtn.type = "button";
@@ -1139,7 +1290,6 @@
         purchaseCatTabs.appendChild(wrap);
       });
 
-      // 篩選後品項
       const filtered = purchaseItems.filter(item => {
         const matchStatus =
           purchaseStatusFilter === "all" ||
@@ -1566,6 +1716,14 @@
             ? data.purchaseCategories
             : [...DEFAULT_PURCHASE_CATS];
           purchaseItems = Array.isArray(data.purchaseItems) ? data.purchaseItems : [];
+          if (data.fillingsInitialized) {
+            fillingOptions = Array.isArray(data.fillingOptions) ? data.fillingOptions : [];
+            fillingsInitialized = true;
+          } else {
+            fillingOptions = [];
+            fillingsInitialized = true;
+            saveWorkspace();
+          }
         } else {
           tags = [...DEFAULT_TAGS];
           orders = [];
@@ -1573,6 +1731,8 @@
           holidays = new Set();
           purchaseCategories = [...DEFAULT_PURCHASE_CATS];
           purchaseItems = [];
+          fillingOptions = [...DEFAULT_FILLINGS];
+          fillingsInitialized = true;
           saveWorkspace();
         }
         syncActiveTags();
@@ -1593,6 +1753,8 @@
         holidays: [...holidays],
         purchaseCategories,
         purchaseItems,
+        fillingOptions,
+        fillingsInitialized: true,
         updatedAt: Date.now()
       };
       try {
@@ -1630,6 +1792,7 @@
       renderCustomCalendarList();
       renderUnpaidList();
       renderPurchaseSystem();
+      renderFillingChips();
       if (!dayListModal.classList.contains("hidden") && selectedDayStr) {
         renderDayList(selectedDayStr);
       }
@@ -1721,6 +1884,7 @@
           <div class="min-w-0 flex-1 space-y-1">
             <div class="flex items-center flex-wrap gap-1.5">
               <span class="text-[10px] font-medium text-white px-2 py-0.5 rounded-full" style="background-color: ${tag.color}">${tag.name}</span>
+              ${order.size ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-[#7D6C5D] border border-[#EFEAE1]">${formatSizeLabel(order.size)}</span>` : ""}
               <span class="text-xs text-[#9E9288]">${order.date}${order.time ? " " + order.time : ""}</span>
             </div>
             <div class="text-sm font-bold text-[#574C45] truncate">${order.title}</div>
@@ -1969,15 +2133,33 @@
 
         cell.appendChild(dayHeader);
 
-        const maxShow = 3;
+        if (dayOrders.length > 0) {
+          const { sizeCounts, fillingCounts } = computeDayStats(dayOrders);
+          const sizeEntries = Object.entries(sizeCounts);
+          const fillingEntries = Object.entries(fillingCounts);
+
+          if (sizeEntries.length > 0 || fillingEntries.length > 0) {
+            const summaryBox = document.createElement("div");
+            summaryBox.className = "rounded-lg bg-[#FAF7F2] border border-[#EFEAE1] px-1.5 py-1 text-[10px] leading-tight space-y-0.5";
+            if (sizeEntries.length > 0) {
+              summaryBox.innerHTML += `<div class="text-[#7D6C5D] truncate">📏 ${sizeEntries.map(([k, v]) => `${k}×${v}`).join(" ")}</div>`;
+            }
+            if (fillingEntries.length > 0) {
+              summaryBox.innerHTML += `<div class="text-[#5F8570] truncate">🍰 ${fillingEntries.map(([k, v]) => `${k}×${v}`).join(" ")}</div>`;
+            }
+            cell.appendChild(summaryBox);
+          }
+        }
+
+        const maxShow = 2;
         dayOrders.slice(0, maxShow).forEach(order => {
           const tag = tags.find(t => t.id === order.tagId) || { color: "#C5BEB5" };
           const pill = document.createElement("div");
           pill.className = "event-pill w-full text-left text-[11px] font-medium text-white px-2 py-0.5 rounded-lg";
           pill.style.backgroundColor = tag.color;
-          const hasPhoto = Array.isArray(order.photos) && order.photos.length > 0 ? "📷 " : "";
+          const sizePrefix = order.size ? `[${formatSizeLabel(order.size)}] ` : "";
           const payMark = order.isPaid ? "✓ " : "";
-          pill.textContent = `${payMark}${hasPhoto}${order.time ? order.time + " " : ""}${order.title}`;
+          pill.textContent = `${payMark}${sizePrefix}${order.time ? order.time + " " : ""}${order.title}`;
           cell.appendChild(pill);
         });
 
@@ -2031,6 +2213,30 @@
           ? "這天已設為公休日，也可視需要新增訂單"
           : "這天還沒有安排訂單喔";
 
+      const { sizeCounts, fillingCounts } = computeDayStats(dayOrders);
+      const sizeEntries = Object.entries(sizeCounts);
+      const fillingEntries = Object.entries(fillingCounts);
+
+      if (dayOrders.length === 0) {
+        dayStatsSummary.innerHTML = `<div class="text-xs text-[#A99D93]">本日尚無備料統計</div>`;
+      } else {
+        dayStatsSummary.innerHTML = `
+          <div class="text-[11px] font-bold text-[#574C45]">📋 本日備料統計</div>
+          <div class="flex flex-wrap gap-1.5 text-xs">
+            ${sizeEntries.length
+              ? sizeEntries.map(([k, v]) => `<span class="px-2.5 py-0.5 rounded-full bg-white border border-[#E9E2D7] text-[#7D6C5D] font-bold">📏 ${k} × ${v}</span>`).join("")
+              : `<span class="text-[11px] text-[#A99D93]">未填尺寸</span>`
+            }
+          </div>
+          <div class="flex flex-wrap gap-1.5 text-xs">
+            ${fillingEntries.length
+              ? fillingEntries.map(([k, v]) => `<span class="px-2.5 py-0.5 rounded-full bg-[#EDF5F0] text-[#5F8570] font-bold">🍰 ${k} × ${v}</span>`).join("")
+              : `<span class="text-[11px] text-[#A99D93]">未填內餡</span>`
+            }
+          </div>
+        `;
+      }
+
       dayListContainer.innerHTML = "";
 
       if (dayOrders.length === 0) {
@@ -2062,6 +2268,15 @@
           ? `<span class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-[#EDF5F0] text-[#5F8570]">已付款</span>`
           : `<span class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-[#FDF0F0] text-[#C47E7E]">未付款</span>`;
 
+        const sizeBadgeHtml = order.size
+          ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#F5EFE6] text-[#7D6C5D]">${formatSizeLabel(order.size)}</span>`
+          : "";
+
+        const fillings = Array.isArray(order.fillings) ? order.fillings : [];
+        const fillingsHtml = fillings.length
+          ? `<div class="flex flex-wrap gap-1 mt-1">${fillings.map(f => `<span class="text-[10px] px-1.5 py-0.5 rounded-md bg-[#EDF5F0] text-[#5F8570]">🍰 ${f}</span>`).join("")}</div>`
+          : "";
+
         const amountText = formatCurrency(order.amount);
 
         card.innerHTML = `
@@ -2069,6 +2284,7 @@
           <div class="flex-1 min-w-0">
             <div class="flex items-center flex-wrap gap-1.5 mb-1">
               <span class="text-[10px] font-medium text-white px-2 py-0.5 rounded-full" style="background-color: ${tag.color}">${tag.name}</span>
+              ${sizeBadgeHtml}
               ${payBadgeHtml}
               ${order.time ? `<span class="text-xs text-[#9E9288]">${order.time}</span>` : ""}
               ${photoCount > 0 ? `<span class="text-[11px] text-[#A89A8E]">📷 ${photoCount}</span>` : ""}
@@ -2077,6 +2293,7 @@
               <div class="text-sm font-bold text-[#574C45] truncate">${order.title}</div>
               ${amountText ? `<span class="text-xs font-bold text-[#8C7B6B] flex-shrink-0">${amountText}</span>` : ""}
             </div>
+            ${fillingsHtml}
             ${order.note ? `<p class="text-xs text-[#9E9288] truncate mt-0.5">${order.note}</p>` : ""}
           </div>
           <span class="text-[#C7BDB2] text-lg self-center">›</span>
@@ -2093,6 +2310,8 @@
         ? `<span class="text-xs font-medium px-2.5 py-1 rounded-full bg-[#EDF5F0] text-[#5F8570]">✓ 已付款</span>`
         : `<span class="text-xs font-medium px-2.5 py-1 rounded-full bg-[#FDF0F0] text-[#C47E7E]">未付款</span>`;
       const amountText = formatCurrency(order.amount) || "未填寫";
+      const sizeText = order.size ? formatSizeLabel(order.size) : "未指定";
+      const fillings = Array.isArray(order.fillings) ? order.fillings : [];
       const photos = Array.isArray(order.photos) ? order.photos : [];
       const safeNote = (order.note || "").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
@@ -2114,9 +2333,23 @@
             <div class="text-[11px] text-[#9E9288] mb-0.5">時間</div>
             <div class="text-sm font-medium text-[#574C45]">${order.time || "未指定"}</div>
           </div>
-          <div class="col-span-2 pt-2 border-t border-[#EFEAE1]">
+          <div>
+            <div class="text-[11px] text-[#9E9288] mb-0.5">尺寸</div>
+            <div class="text-sm font-bold text-[#7D6C5D]">${sizeText}</div>
+          </div>
+          <div>
             <div class="text-[11px] text-[#9E9288] mb-0.5">訂單金額</div>
-            <div class="text-base font-bold text-[#8C7B6B]">${amountText}</div>
+            <div class="text-sm font-bold text-[#8C7B6B]">${amountText}</div>
+          </div>
+        </div>
+
+        <div>
+          <div class="text-xs font-medium text-[#8C7B6B] mb-2">內餡</div>
+          <div class="flex flex-wrap gap-1.5">
+            ${fillings.length
+              ? fillings.map(f => `<span class="text-xs font-bold px-3 py-1 rounded-full bg-[#EDF5F0] text-[#5F8570]">🍰 ${f}</span>`).join("")
+              : `<span class="text-xs text-[#B5AAA0]">（未指定內餡）</span>`
+            }
           </div>
         </div>
 
@@ -2159,6 +2392,7 @@
       editOrigin = origin;
       orderForm.reset();
       uploadStatusText.textContent = "";
+      newFillingInput.value = "";
 
       if (origin === "view" || origin === "dayList") {
         backFromEditBtn.classList.remove("hidden");
@@ -2172,6 +2406,8 @@
         document.getElementById("orderTitle").value = order.title;
         document.getElementById("orderDate").value = order.date;
         document.getElementById("orderTime").value = order.time || "";
+        setOrderSize(order.size || "");
+        selectedOrderFillings = Array.isArray(order.fillings) ? [...order.fillings] : [];
         orderAmountInput.value = order.amount !== undefined && order.amount !== null ? order.amount : "";
         setPaymentStatus(Boolean(order.isPaid));
         document.getElementById("orderTag").value = order.tagId;
@@ -2183,12 +2419,15 @@
         document.getElementById("orderId").value = "";
         document.getElementById("orderDate").value =
           defaultDate || formatDate(currentDate.getFullYear(), currentDate.getMonth(), new Date().getDate());
+        setOrderSize("");
+        selectedOrderFillings = [];
         orderAmountInput.value = "";
         setPaymentStatus(false);
         currentModalPhotos = [];
         deleteOrderBtn.classList.add("hidden");
       }
 
+      renderFillingChips();
       renderPhotoPreviews();
       orderModal.classList.remove("hidden");
       orderModal.classList.add("flex");
@@ -2288,6 +2527,8 @@
         title: document.getElementById("orderTitle").value.trim(),
         date: orderDate,
         time: document.getElementById("orderTime").value,
+        size: orderSizeInput.value || "",
+        fillings: [...selectedOrderFillings],
         amount: rawAmount === "" ? "" : Number(rawAmount),
         isPaid: orderPaidInput.value === "true",
         tagId: document.getElementById("orderTag").value,

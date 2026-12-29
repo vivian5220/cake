@@ -198,7 +198,6 @@
 
     <!-- 📄 頁面 1：主行事曆 -->
     <div id="calendarPage" class="max-w-7xl mx-auto p-3 md:p-6 flex flex-col lg:grid lg:grid-cols-[18rem_1fr] lg:items-start gap-5">
-      <!-- 左側：工作區同步與新增訂單 -->
       <div class="order-1 flex flex-col gap-4">
         <div class="bg-white rounded-3xl soft-shadow p-5 border border-[#EFEAE1]">
           <div class="flex items-center justify-between mb-3">
@@ -235,7 +234,6 @@
         </button>
       </div>
 
-      <!-- 右側主行事曆 -->
       <main class="order-2 bg-white rounded-3xl soft-shadow border border-[#EFEAE1] overflow-hidden flex flex-col">
         <div class="px-5 py-4 md:px-7 md:py-5 border-b border-[#F2ECE2] flex items-center justify-between bg-[#FFFEFC]">
           <div class="flex items-center gap-3">
@@ -264,7 +262,7 @@
       </main>
     </div>
 
-    <!-- 📄 頁面 2：標籤與行事曆管理（含未付款名單、自訂行事曆、文字、照片與編輯預覽） -->
+    <!-- 📄 頁面 2：標籤與行事曆管理 -->
     <div id="managePage" class="hidden max-w-6xl mx-auto p-3 md:p-6 space-y-6">
       <div class="flex items-center justify-between">
         <div>
@@ -628,7 +626,33 @@
 
     const MAIN_ADMIN_USERNAME = "mucake";
     const SESSION_KEY = "order_cal_session_user";
-    let currentUser = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+
+    function readSavedSession() {
+      try {
+        const raw = localStorage.getItem(SESSION_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.username) return null;
+        return parsed;
+      } catch (err) {
+        console.warn("讀取登入狀態失敗：", err);
+        return null;
+      }
+    }
+
+    function writeSavedSession(userObj) {
+      try {
+        if (userObj) {
+          localStorage.setItem(SESSION_KEY, JSON.stringify(userObj));
+        } else {
+          localStorage.removeItem(SESSION_KEY);
+        }
+      } catch (err) {
+        console.warn("儲存登入狀態失敗：", err);
+      }
+    }
+
+    let currentUser = readSavedSession();
     let allUsers = [];
     let unsubscribeUsers = null;
     let unsubscribeWorkspace = null;
@@ -885,7 +909,7 @@
           gmail: userData.gmail,
           role: effectiveRole
         };
-        localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+        writeSavedSession(currentUser);
         authMessage.textContent = "";
         enterApp();
       } catch (err) {
@@ -896,17 +920,18 @@
 
     logoutBtn.onclick = () => {
       currentUser = null;
-      localStorage.removeItem(SESSION_KEY);
+      writeSavedSession(null);
       if (unsubscribeUsers) { unsubscribeUsers(); unsubscribeUsers = null; }
       if (unsubscribeWorkspace) { unsubscribeWorkspace(); unsubscribeWorkspace = null; }
       appScreen.classList.add("hidden");
       authScreen.classList.remove("hidden");
+      authMessage.textContent = "已登出，請重新輸入帳號密碼。";
     };
 
     function enterApp() {
       authScreen.classList.add("hidden");
       appScreen.classList.remove("hidden");
-      currentUserLabel.textContent = `${currentUser.name}（${currentUser.username}）`;
+      currentUserLabel.textContent = `${currentUser.name || currentUser.username}（${currentUser.username}）`;
       currentShopLabel.textContent = currentUser.shopName || "";
 
       const canManageUsers = isMainAdmin();
@@ -1863,13 +1888,39 @@
     };
 
     (async () => {
+      const savedUser = readSavedSession();
+      if (savedUser && savedUser.username) {
+        currentUser = {
+          ...savedUser,
+          role: savedUser.username === MAIN_ADMIN_USERNAME ? "admin" : "member"
+        };
+        enterApp();
+      }
+
       try {
         await ensureAdminAccount();
       } catch (err) {
         console.warn("初始化管理者帳號略過或失敗：", err);
       }
+
       if (currentUser && currentUser.username) {
-        enterApp();
+        try {
+          const snap = await getDoc(doc(db, "users", currentUser.username));
+          if (snap.exists()) {
+            const latest = snap.data();
+            if (latest.status === "disabled" || latest.status === "rejected") {
+              currentUser = null;
+              writeSavedSession(null);
+              if (unsubscribeUsers) { unsubscribeUsers(); unsubscribeUsers = null; }
+              if (unsubscribeWorkspace) { unsubscribeWorkspace(); unsubscribeWorkspace = null; }
+              appScreen.classList.add("hidden");
+              authScreen.classList.remove("hidden");
+              authMessage.textContent = "此帳號已被停用或拒絕，請聯繫主要管理者。";
+            }
+          }
+        } catch (err) {
+          console.warn("背景驗證帳號略過：", err);
+        }
       }
     })();
   </script>

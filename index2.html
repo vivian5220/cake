@@ -685,11 +685,17 @@
             </div>
           </div>
 
-          <!-- 內餡選擇（完全由使用者自行新增、可複選、可移除） -->
+          <!-- 內餡選擇（預設只複選；按「管理內餡」才顯示刪除鍵） -->
           <div class="space-y-2">
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between gap-2">
               <label class="block text-xs font-medium text-[#8C7B6B]">內餡（可複選）</label>
-              <span class="text-[11px] text-[#A99D93]">會自動列入每日備料統計</span>
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] text-[#A99D93]">會自動列入每日備料統計</span>
+                <button type="button" id="toggleEditFillingsBtn"
+                  class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#F5EFE6] hover:bg-[#EAE1D3] text-[#7D6C5D] transition">
+                  管理內餡
+                </button>
+              </div>
             </div>
             <div id="orderFillingChips" class="flex flex-wrap gap-1.5"></div>
             <div class="flex gap-2">
@@ -876,6 +882,7 @@
     let fillingOptions = [];
     let fillingsInitialized = true;
     let selectedOrderFillings = [];
+    let isEditingFillings = false;
 
     // 訂貨系統資料（每個帳號獨立）
     let purchaseCategories = [...DEFAULT_PURCHASE_CATS];
@@ -1010,6 +1017,7 @@
     const orderForm = document.getElementById("orderForm");
     const orderSizeInput = document.getElementById("orderSize");
     const orderFillingChips = document.getElementById("orderFillingChips");
+    const toggleEditFillingsBtn = document.getElementById("toggleEditFillingsBtn");
     const newFillingInput = document.getElementById("newFillingInput");
     const addFillingBtn = document.getElementById("addFillingBtn");
     const orderTagSelect = document.getElementById("orderTag");
@@ -1066,7 +1074,21 @@
       btn.onclick = () => setOrderSize(btn.dataset.size || "");
     });
 
-    // 內餡晶片渲染、新增與刪除
+    // 內餡管理模式切換（預設關閉刪除鍵，避免誤按）
+    function syncFillingEditButton() {
+      toggleEditFillingsBtn.textContent = isEditingFillings ? "完成" : "管理內餡";
+      toggleEditFillingsBtn.className = isEditingFillings
+        ? "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#C8B29D] text-white transition"
+        : "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#F5EFE6] hover:bg-[#EAE1D3] text-[#7D6C5D] transition";
+    }
+
+    toggleEditFillingsBtn.onclick = () => {
+      isEditingFillings = !isEditingFillings;
+      syncFillingEditButton();
+      renderFillingChips();
+    };
+
+    // 內餡晶片渲染、新增與編輯模式刪除
     function renderFillingChips() {
       orderFillingChips.innerHTML = "";
       if (!fillingOptions.length) {
@@ -1093,23 +1115,25 @@
           }
           renderFillingChips();
         };
-
-        const rmBtn = document.createElement("button");
-        rmBtn.type = "button";
-        rmBtn.textContent = "×";
-        rmBtn.title = "刪除此內餡選項";
-        rmBtn.className = "opacity-70 hover:opacity-100 leading-none pl-0.5";
-        rmBtn.onclick = async (e) => {
-          e.stopPropagation();
-          fillingOptions = fillingOptions.filter(f => f !== filling);
-          selectedOrderFillings = selectedOrderFillings.filter(f => f !== filling);
-          fillingsInitialized = true;
-          renderFillingChips();
-          await saveWorkspace();
-        };
-
         wrap.appendChild(selectBtn);
-        wrap.appendChild(rmBtn);
+
+        if (isEditingFillings) {
+          const rmBtn = document.createElement("button");
+          rmBtn.type = "button";
+          rmBtn.textContent = "×";
+          rmBtn.title = "刪除此內餡選項";
+          rmBtn.className = "opacity-80 hover:opacity-100 leading-none pl-0.5 font-bold";
+          rmBtn.onclick = async (e) => {
+            e.stopPropagation();
+            fillingOptions = fillingOptions.filter(f => f !== filling);
+            selectedOrderFillings = selectedOrderFillings.filter(f => f !== filling);
+            fillingsInitialized = true;
+            renderFillingChips();
+            await saveWorkspace();
+          };
+          wrap.appendChild(rmBtn);
+        }
+
         orderFillingChips.appendChild(wrap);
       });
     }
@@ -2393,6 +2417,8 @@
       orderForm.reset();
       uploadStatusText.textContent = "";
       newFillingInput.value = "";
+      isEditingFillings = false;
+      syncFillingEditButton();
 
       if (origin === "view" || origin === "dayList") {
         backFromEditBtn.classList.remove("hidden");
@@ -2434,6 +2460,8 @@
     }
 
     function closeOrderModal() {
+      isEditingFillings = false;
+      syncFillingEditButton();
       orderModal.classList.add("hidden");
       orderModal.classList.remove("flex");
     }

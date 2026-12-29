@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>奶白訂單行事曆</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
@@ -16,66 +16,18 @@
       --accent-latte: #C8B29D;
       --accent-latte-hover: #B89F88;
     }
-    html {
-      overflow-x: hidden;
-    }
     body {
       font-family: "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       background-color: var(--bg-cream);
       color: var(--cocoa-text);
-      overflow-x: hidden;
     }
     .calendar-cell {
       min-height: 112px;
-      min-width: 0;
-      overflow: hidden;
       transition: background-color 0.2s ease;
     }
     @media (max-width: 768px) {
       .calendar-cell {
         min-height: 78px;
-      }
-    }
-    @media (max-width: 640px) {
-      input, select, textarea {
-        font-size: 16px;
-      }
-      .calendar-cell {
-        min-height: 72px;
-        padding: 4px 2px;
-        gap: 3px;
-      }
-      .calendar-cell > div:first-child {
-        margin-bottom: 0;
-      }
-      .calendar-cell .event-pill {
-        padding: 2px 3px;
-        border-radius: 5px;
-        font-size: 9px;
-      }
-      #dayListModal, #orderViewModal, #orderModal {
-        align-items: flex-end;
-        padding: 8px;
-        padding-bottom: max(8px, env(safe-area-inset-bottom));
-      }
-      #dayListModal > div, #orderViewModal > div, #orderModal > div {
-        width: 100%;
-        max-height: calc(100vh - 16px - env(safe-area-inset-top));
-        max-height: calc(100dvh - 16px - env(safe-area-inset-top));
-        border-radius: 20px 20px 12px 12px;
-      }
-      #dayListContainer, #orderViewContent {
-        padding: 16px;
-        overscroll-behavior: contain;
-      }
-      #orderModal form {
-        padding: 16px;
-        overscroll-behavior: contain;
-      }
-    }
-    @media (max-width: 380px) {
-      #orderModal form .grid.grid-cols-2 {
-        grid-template-columns: minmax(0, 1fr);
       }
     }
     .event-pill {
@@ -98,266 +50,559 @@
 </head>
 <body class="min-h-screen antialiased">
 
-  <div class="max-w-7xl mx-auto p-3 md:p-6 flex flex-col lg:grid lg:grid-cols-[18rem_1fr] lg:items-start gap-5">
-    <!-- 左側上方（電腦版） / 頂部（手機版）：品牌、同步狀態與新增按鈕 -->
-    <div class="order-1 lg:col-start-1 lg:row-start-1 flex flex-col gap-4">
-      <div class="bg-white rounded-3xl soft-shadow p-5 border border-[#EFEAE1]">
-        <div class="flex items-center justify-between mb-3">
-          <div class="flex items-center gap-2">
-            <span class="text-xl">🧸</span>
-            <h1 class="text-lg font-bold tracking-wide text-[#574C45]">訂單小手帳</h1>
-          </div>
-          <span id="syncBadge" class="inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-full bg-[#F5EFE6] text-[#8E7C6B]">
-            <span id="syncDot" class="w-2 h-2 rounded-full bg-[#C8B29D]"></span>
-            <span id="syncText">連線中...</span>
-          </span>
-        </div>
+  <!-- 🔐 登入 / 註冊畫面 -->
+  <div id="authScreen" class="min-h-screen flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl soft-shadow border border-[#EFEAE1] w-full max-w-md overflow-hidden">
+      <div class="px-6 pt-6 pb-4 bg-[#FAF7F2]/70 border-b border-[#F2ECE2] text-center">
+        <div class="text-3xl mb-1">🧸</div>
+        <h1 class="text-xl font-bold text-[#574C45]">訂單小手帳</h1>
+        <p class="text-xs text-[#9E9288] mt-1">註冊後需經主要管理者確認核准才可使用</p>
 
-        <label class="block text-[11px] text-[#9E9288] mb-1.5">共用工作區代碼（跨裝置輸入相同代碼）</label>
-        <div class="flex gap-2">
-          <input id="workspaceInput" type="text" value="main-orders"
-            class="flex-1 min-w-0 text-sm px-3 py-1.5 rounded-2xl bg-[#FAF7F2] border border-[#E9E2D7] text-[#574C45] focus:outline-none focus:ring-2 focus:ring-[#D7C3B0]" />
-          <button id="switchWorkspaceBtn"
-            class="px-3.5 py-1.5 text-xs font-medium bg-[#C8B29D] hover:bg-[#B89F88] text-white rounded-2xl transition">
-            切換
+        <div class="grid grid-cols-2 gap-1.5 p-1 mt-4 rounded-2xl bg-[#EFEAE1]/70">
+          <button type="button" id="tabLoginBtn"
+            class="py-2 text-xs font-bold rounded-xl bg-white text-[#574C45] shadow-xs transition">
+            登入帳號
+          </button>
+          <button type="button" id="tabRegisterBtn"
+            class="py-2 text-xs font-medium rounded-xl text-[#8C7B6B] hover:text-[#574C45] transition">
+            註冊新帳號
           </button>
         </div>
-        <button id="copyWorkspaceBtn"
-          class="mt-2.5 w-full text-xs text-[#9E9288] hover:text-[#574C45] py-1.5 border border-dashed border-[#DFD6C9] rounded-2xl transition">
-          複製代碼分享給其他裝置
+      </div>
+
+      <!-- 登入表單 -->
+      <form id="loginForm" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-medium text-[#8C7B6B] mb-1.5">帳號</label>
+          <input id="loginUsername" type="text" required placeholder="輸入您的帳號"
+            class="w-full px-3.5 py-2.5 text-sm rounded-2xl bg-[#FAF7F2] border border-[#E9E2D7] focus:outline-none focus:ring-2 focus:ring-[#D7C3B0]" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-[#8C7B6B] mb-1.5">密碼</label>
+          <input id="loginPassword" type="password" required placeholder="輸入密碼"
+            class="w-full px-3.5 py-2.5 text-sm rounded-2xl bg-[#FAF7F2] border border-[#E9E2D7] focus:outline-none focus:ring-2 focus:ring-[#D7C3B0]" />
+        </div>
+        <p id="authMessage" class="text-xs text-center text-[#C47E7E] min-h-[18px]"></p>
+        <button type="submit"
+          class="w-full py-3 bg-[#C8B29D] hover:bg-[#B89F88] text-white text-sm font-bold rounded-2xl transition">
+          登入行事曆
         </button>
-      </div>
+      </form>
 
-      <button id="openAddOrderBtn"
-        class="w-full py-3.5 bg-[#C8B29D] hover:bg-[#B89F88] text-white font-medium tracking-wide rounded-3xl soft-shadow transition flex items-center justify-center gap-2">
-        <span class="text-lg leading-none">＋</span> 新增訂單紀錄
-      </button>
-    </div>
-
-    <!-- 右側主行事曆區（電腦版） / 中間（手機版） -->
-    <main class="order-2 lg:col-start-2 lg:row-start-1 lg:row-span-2 bg-white rounded-3xl soft-shadow border border-[#EFEAE1] overflow-hidden flex flex-col">
-      <div class="px-5 py-4 md:px-7 md:py-5 border-b border-[#F2ECE2] flex items-center justify-between bg-[#FFFEFC]">
-        <div class="flex items-center gap-3">
-          <h2 id="monthTitle" class="text-xl font-bold tracking-wide text-[#574C45]"></h2>
-          <button id="todayBtn" class="text-xs font-medium px-3 py-1 rounded-full bg-[#F5EFE6] hover:bg-[#EAE1D3] text-[#7D6C5D] transition">
-            今天
-          </button>
-        </div>
-        <div class="flex items-center gap-1.5">
-          <button id="prevMonthBtn" class="w-9 h-9 rounded-full hover:bg-[#F5EFE6] flex items-center justify-center text-[#8C7B6B] text-lg transition">‹</button>
-          <button id="nextMonthBtn" class="w-9 h-9 rounded-full hover:bg-[#F5EFE6] flex items-center justify-center text-[#8C7B6B] text-lg transition">›</button>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-7 border-b border-[#F2ECE2] bg-[#FAF7F2]/80 text-center text-xs font-medium text-[#9E9288] py-2.5">
-        <div class="text-[#D49A9A]">日</div>
-        <div>一</div>
-        <div>二</div>
-        <div>三</div>
-        <div>四</div>
-        <div>五</div>
-        <div class="text-[#8FA8BE]">六</div>
-      </div>
-
-      <div id="calendarGrid" class="grid grid-cols-7 flex-1 divide-x divide-y divide-[#F4EFE6]"></div>
-    </main>
-
-    <!-- 左側下方（電腦版） / 最下面（手機版）：柔和標籤分類 -->
-    <div class="order-3 lg:col-start-1 lg:row-start-2 bg-white rounded-3xl soft-shadow p-5 border border-[#EFEAE1]">
-      <div class="flex items-center justify-between mb-3">
-        <h2 class="text-sm font-bold text-[#574C45]">分類標籤</h2>
-        <button id="toggleAddTagBtn" class="text-xs text-[#A88F79] hover:underline font-medium">＋ 新增標籤</button>
-      </div>
-
-      <div id="addTagForm" class="hidden mb-3 p-3 bg-[#FAF7F2] rounded-2xl border border-[#EFEAE1] space-y-2.5">
-        <input id="newTagName" type="text" placeholder="標籤名稱（例：客製蛋糕）"
-          class="w-full text-xs px-3 py-2 rounded-xl bg-white border border-[#E9E2D7] focus:outline-none focus:ring-2 focus:ring-[#D7C3B0]" />
-        <div class="flex items-center justify-between">
-          <div class="flex items-center gap-2">
-            <input id="newTagColor" type="color" value="#E8B4A0" class="w-7 h-7 rounded-lg cursor-pointer border-0 bg-transparent" />
-            <span class="text-[11px] text-[#9E9288]">選擇柔和色</span>
+      <!-- 註冊表單 -->
+      <form id="registerForm" class="p-6 space-y-3.5 hidden">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-[#8C7B6B] mb-1">店名 *</label>
+            <input id="regShopName" type="text" required placeholder="例如：沐沐甜點工作室"
+              class="w-full px-3 py-2 text-sm rounded-2xl bg-[#FAF7F2] border border-[#E9E2D7] focus:outline-none focus:ring-2 focus:ring-[#D7C3B0]" />
           </div>
-          <div class="flex gap-1.5">
-            <button id="cancelTagBtn" class="px-2.5 py-1 text-xs text-[#9E9288] hover:bg-[#EFEAE1] rounded-xl">取消</button>
-            <button id="saveTagBtn" class="px-3 py-1 text-xs bg-[#C8B29D] text-white rounded-xl hover:bg-[#B89F88]">加入</button>
+          <div>
+            <label class="block text-xs font-medium text-[#8C7B6B] mb-1">姓名 *</label>
+            <input id="regName" type="text" required placeholder="您的真實姓名"
+              class="w-full px-3 py-2 text-sm rounded-2xl bg-[#FAF7F2] border border-[#E9E2D7] focus:outline-none focus:ring-2 focus:ring-[#D7C3B0]" />
           </div>
         </div>
-      </div>
-
-      <ul id="tagList" class="space-y-1.5"></ul>
-    </div>
-  </div>
-
-  <!-- 1️⃣ 當天所有訂單列表 Modal -->
-  <div id="dayListModal" class="fixed inset-0 bg-[#4A3F37]/30 backdrop-blur-[3px] hidden items-center justify-center p-4 z-40">
-    <div class="bg-[#FFFEFC] rounded-3xl shadow-xl w-full max-w-md max-h-[85vh] flex flex-col overflow-hidden border border-[#EFEAE1]">
-      <div class="px-6 py-4 border-b border-[#F2ECE2] flex items-center justify-between bg-[#FAF7F2]/60">
         <div>
-          <h3 id="dayListTitle" class="font-bold text-lg text-[#574C45]"></h3>
-          <p id="dayListSubtitle" class="text-xs text-[#9E9288] mt-0.5"></p>
+          <label class="block text-xs font-medium text-[#8C7B6B] mb-1">Gmail *</label>
+          <input id="regGmail" type="email" required placeholder="example@gmail.com"
+            class="w-full px-3 py-2 text-sm rounded-2xl bg-[#FAF7F2] border border-[#E9E2D7] focus:outline-none focus:ring-2 focus:ring-[#D7C3B0]" />
         </div>
-        <button id="closeDayListBtn" class="w-8 h-8 rounded-full hover:bg-[#EFEAE1] text-[#9E9288] text-xl leading-none flex items-center justify-center transition">&times;</button>
-      </div>
-
-      <div id="dayListContainer" class="p-5 space-y-3 overflow-y-auto flex-1"></div>
-
-      <div class="px-6 py-4 border-t border-[#F2ECE2] bg-[#FAF7F2]/40">
-        <button id="addOrderFromDayBtn"
-          class="w-full py-2.5 bg-[#C8B29D] hover:bg-[#B89F88] text-white text-sm font-medium rounded-2xl transition flex items-center justify-center gap-1.5">
-          <span>＋</span> 新增這天的訂單
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-[#8C7B6B] mb-1">設定帳號 *</label>
+            <input id="regUsername" type="text" required minlength="3" placeholder="英數或底線"
+              class="w-full px-3 py-2 text-sm rounded-2xl bg-[#FAF7F2] border border-[#E9E2D7] focus:outline-none focus:ring-2 focus:ring-[#D7C3B0]" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-[#8C7B6B] mb-1">設定密碼 *</label>
+            <input id="regPassword" type="password" required minlength="6" placeholder="至少 6 位"
+              class="w-full px-3 py-2 text-sm rounded-2xl bg-[#FAF7F2] border border-[#E9E2D7] focus:outline-none focus:ring-2 focus:ring-[#D7C3B0]" />
+          </div>
+        </div>
+        <p id="regMessage" class="text-xs text-center text-[#8C7B6B] min-h-[18px]"></p>
+        <button type="submit"
+          class="w-full py-3 bg-[#A9C3B6] hover:bg-[#95B3A4] text-white text-sm font-bold rounded-2xl transition">
+          送出註冊申請
         </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 2️⃣ 單筆訂單：閱讀模式 Modal -->
-  <div id="orderViewModal" class="fixed inset-0 bg-[#4A3F37]/35 backdrop-blur-[3px] hidden items-center justify-center p-4 z-50">
-    <div class="bg-[#FFFEFC] rounded-3xl shadow-xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden border border-[#EFEAE1]">
-      <div class="px-5 py-4 border-b border-[#F2ECE2] flex items-center justify-between bg-[#FAF7F2]/60 gap-2">
-        <div class="flex items-center gap-2 min-w-0">
-          <button type="button" id="viewBackToDayListBtn"
-            class="text-xs font-medium px-2.5 py-1 rounded-full bg-[#EFEAE1] hover:bg-[#E4DBCC] text-[#6E5F53] transition flex-shrink-0">
-            ← 列表
-          </button>
-          <h3 class="font-bold text-[#574C45] truncate">訂單內容</h3>
-        </div>
-        <div class="flex items-center gap-2 flex-shrink-0">
-          <button type="button" id="enterEditModeBtn"
-            class="text-xs font-medium px-3.5 py-1.5 rounded-full bg-[#C8B29D] hover:bg-[#B89F88] text-white transition flex items-center gap-1">
-            ✎ 編輯
-          </button>
-          <button id="closeViewModalBtn" class="w-8 h-8 rounded-full hover:bg-[#EFEAE1] text-[#9E9288] text-xl leading-none flex items-center justify-center transition">&times;</button>
-        </div>
-      </div>
-
-      <div id="orderViewContent" class="p-6 space-y-5 overflow-y-auto flex-1"></div>
-    </div>
-  </div>
-
-  <!-- 3️⃣ 單筆訂單：新增 / 編輯模式 Modal -->
-  <div id="orderModal" class="fixed inset-0 bg-[#4A3F37]/35 backdrop-blur-[3px] hidden items-center justify-center p-4 z-50">
-    <div class="bg-[#FFFEFC] rounded-3xl shadow-xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden border border-[#EFEAE1]">
-      <div class="px-6 py-4 border-b border-[#F2ECE2] flex items-center justify-between bg-[#FAF7F2]/60">
-        <div class="flex items-center gap-2">
-          <button type="button" id="backFromEditBtn"
-            class="hidden text-xs font-medium px-2.5 py-1 rounded-full bg-[#EFEAE1] hover:bg-[#E4DBCC] text-[#6E5F53] transition">
-            ← 返回
-          </button>
-          <h3 id="modalTitle" class="font-bold text-[#574C45]">新增訂單</h3>
-        </div>
-        <button id="closeModalBtn" class="w-8 h-8 rounded-full hover:bg-[#EFEAE1] text-[#9E9288] text-xl leading-none flex items-center justify-center transition">&times;</button>
-      </div>
-
-      <form id="orderForm" class="p-6 space-y-4 overflow-y-auto flex-1">
-        <input type="hidden" id="orderId" />
-
-        <div>
-          <label class="block text-xs font-medium text-[#8C7B6B] mb-1.5">訂單標題 / 客戶名稱 *</label>
-          <input id="orderTitle" type="text" required placeholder="例如：林小姐 - 6吋芋泥布丁蛋糕"
-            class="w-full px-3.5 py-2.5 text-sm rounded-2xl bg-[#FAF7F2] border border-[#E9E2D7] text-[#574C45] focus:outline-none focus:ring-2 focus:ring-[#D7C3B0]" />
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-medium text-[#8C7B6B] mb-1.5">日期 *</label>
-            <input id="orderDate" type="date" required
-              class="w-full px-3.5 py-2 text-sm rounded-2xl bg-[#FAF7F2] border border-[#E9E2D7] text-[#574C45] focus:outline-none focus:ring-2 focus:ring-[#D7C3B0]" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-[#8C7B6B] mb-1.5">時間（選填）</label>
-            <input id="orderTime" type="time"
-              class="w-full px-3.5 py-2 text-sm rounded-2xl bg-[#FAF7F2] border border-[#E9E2D7] text-[#574C45] focus:outline-none focus:ring-2 focus:ring-[#D7C3B0]" />
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-medium text-[#8C7B6B] mb-1.5">金額（NT$）</label>
-            <div class="relative">
-              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-medium text-[#A89A8E]">$</span>
-              <input id="orderAmount" type="number" min="0" step="1" placeholder="0"
-                class="w-full pl-7 pr-3.5 py-2 text-sm rounded-2xl bg-[#FAF7F2] border border-[#E9E2D7] text-[#574C45] focus:outline-none focus:ring-2 focus:ring-[#D7C3B0]" />
-            </div>
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-[#8C7B6B] mb-1.5">付款狀態</label>
-            <input type="hidden" id="orderPaid" value="false" />
-            <div class="flex p-1 rounded-2xl bg-[#F5EFE6] border border-[#EAE1D3] h-[38px]">
-              <button type="button" id="payStatusUnpaidBtn"
-                class="flex-1 text-xs font-medium rounded-xl transition flex items-center justify-center gap-1">
-                未付款
-              </button>
-              <button type="button" id="payStatusPaidBtn"
-                class="flex-1 text-xs font-medium rounded-xl transition flex items-center justify-center gap-1">
-                已付款
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-medium text-[#8C7B6B] mb-1.5">標籤分類</label>
-          <select id="orderTag"
-            class="w-full px-3.5 py-2.5 text-sm rounded-2xl bg-[#FAF7F2] border border-[#E9E2D7] text-[#574C45] focus:outline-none focus:ring-2 focus:ring-[#D7C3B0]"></select>
-        </div>
-
-        <div>
-          <label class="block text-xs font-medium text-[#8C7B6B] mb-1.5">詳細紀錄 / 備註</label>
-          <textarea id="orderNote" rows="3" placeholder="輸入電話、取貨方式、客製細節..."
-            class="w-full px-3.5 py-2.5 text-sm rounded-2xl bg-[#FAF7F2] border border-[#E9E2D7] text-[#574C45] focus:outline-none focus:ring-2 focus:ring-[#D7C3B0]"></textarea>
-        </div>
-
-        <div>
-          <div class="flex items-center justify-between mb-1.5">
-            <label class="block text-xs font-medium text-[#8C7B6B]">訂單照片 / 參考圖</label>
-            <span class="text-[11px] text-[#A99D93]">不限尺寸與大小，可多張上傳</span>
-          </div>
-
-          <label for="orderPhotosInput"
-            class="flex flex-col items-center justify-center gap-1 py-4 px-4 rounded-2xl border-2 border-dashed border-[#DFD6C9] bg-[#FAF7F2]/70 hover:bg-[#F5EFE6] cursor-pointer transition">
-            <span class="text-xl">📷</span>
-            <span class="text-xs font-medium text-[#7D6C5D]">點擊選擇照片上傳</span>
-            <span id="uploadStatusText" class="text-[11px] text-[#A99D93]"></span>
-          </label>
-          <input id="orderPhotosInput" type="file" accept="image/*" multiple class="hidden" />
-
-          <div id="photoPreviewGrid" class="grid grid-cols-3 gap-2.5 mt-3"></div>
-        </div>
-
-        <div class="flex items-center justify-between pt-3 border-t border-[#F2ECE2]">
-          <button type="button" id="deleteOrderBtn"
-            class="hidden px-3.5 py-2 text-sm font-medium text-[#C97B7B] hover:bg-[#FCEEEE] rounded-2xl transition">
-            刪除訂單
-          </button>
-          <div class="flex gap-2 ml-auto">
-            <button type="button" id="cancelModalBtn"
-              class="px-4 py-2 text-sm font-medium text-[#8C7B6B] hover:bg-[#F5EFE6] rounded-2xl transition">
-              取消
-            </button>
-            <button type="submit" id="saveOrderBtn"
-              class="px-5 py-2 text-sm font-medium bg-[#C8B29D] hover:bg-[#B89F88] text-white rounded-2xl transition">
-              儲存紀錄
-            </button>
-          </div>
-        </div>
       </form>
     </div>
   </div>
 
-  <!-- 照片放大預覽 Lightbox -->
-  <div id="lightboxModal" class="fixed inset-0 bg-[#3B322C]/80 backdrop-blur-sm hidden items-center justify-center p-4 z-[60]">
-    <button id="closeLightboxBtn" class="absolute top-4 right-5 text-white/80 hover:text-white text-3xl leading-none">&times;</button>
-    <img id="lightboxImg" src="" alt="預覽照片" class="max-w-full max-h-[88vh] rounded-2xl shadow-2xl object-contain" />
+  <!-- 📅 主畫面（已登入且已核准後顯示） -->
+  <div id="appScreen" class="hidden">
+    <!-- 頂部導覽列（三條線選單） -->
+    <header class="sticky top-0 z-30 bg-[#FFFEFC]/95 backdrop-blur border-b border-[#EFEAE1]">
+      <div class="max-w-7xl mx-auto px-4 md:px-6 h-14 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button type="button" id="openDrawerBtn" title="選單"
+            class="w-9 h-9 rounded-xl bg-[#FAF7F2] hover:bg-[#F2ECE2] border border-[#E9E2D7] flex flex-col items-center justify-center gap-1 transition flex-shrink-0">
+            <span class="w-4 h-0.5 bg-[#574C45] rounded-full"></span>
+            <span class="w-4 h-0.5 bg-[#574C45] rounded-full"></span>
+            <span class="w-4 h-0.5 bg-[#574C45] rounded-full"></span>
+          </button>
+          <span class="text-lg">🧸</span>
+          <span id="headerPageTitle" class="font-bold text-sm md:text-base text-[#574C45] truncate">訂單小手帳</span>
+          <span id="pendingBadge" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FDF0F0] text-[#C47E7E]">
+            待審 0
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2.5 flex-shrink-0">
+          <div class="text-right hidden sm:block">
+            <div id="currentUserLabel" class="text-xs font-bold text-[#574C45]"></div>
+            <div id="currentShopLabel" class="text-[10px] text-[#9E9288]"></div>
+          </div>
+          <button type="button" id="logoutBtn"
+            class="text-xs font-medium px-3 py-1.5 rounded-full bg-[#F5EFE6] hover:bg-[#EAE1D3] text-[#7D6C5D] transition">
+            登出
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 三條線側滑抽屜選單 -->
+    <div id="drawerBackdrop" class="fixed inset-0 bg-[#4A3F37]/30 backdrop-blur-[2px] hidden z-50">
+      <aside class="w-72 max-w-[82vw] h-full bg-[#FFFEFC] border-r border-[#EFEAE1] shadow-2xl p-5 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between pb-4 border-b border-[#F2ECE2]">
+            <div class="flex items-center gap-2">
+              <span class="text-lg">☰</span>
+              <span class="font-bold text-[#574C45]">功能選單</span>
+            </div>
+            <button type="button" id="closeDrawerBtn" class="w-8 h-8 rounded-full hover:bg-[#EFEAE1] text-[#9E9288] text-xl leading-none">&times;</button>
+          </div>
+
+          <nav class="mt-4 space-y-1.5">
+            <button type="button" id="navCalendarBtn"
+              class="w-full flex items-center justify-between px-3.5 py-3 rounded-2xl bg-[#FAF7F2] hover:bg-[#F2ECE2] text-sm font-bold text-[#574C45] transition">
+              <span>📅 訂單行事曆</span>
+            </button>
+            <button type="button" id="navTagsAndCalendarsBtn"
+              class="w-full flex items-center justify-between px-3.5 py-3 rounded-2xl hover:bg-[#FAF7F2] text-sm font-bold text-[#574C45] transition">
+              <span>🏷️ 標籤與行事曆管理</span>
+            </button>
+            <button type="button" id="openRegistrantMgrBtn"
+              class="hidden w-full flex items-center justify-between px-3.5 py-3 rounded-2xl hover:bg-[#FAF7F2] text-sm font-bold text-[#574C45] transition">
+              <span>👑 註冊者管理</span>
+              <span id="drawerPendingCount" class="text-[11px] px-2 py-0.5 rounded-full bg-[#FDF0F0] text-[#C47E7E]">0</span>
+            </button>
+          </nav>
+        </div>
+
+        <div class="text-[11px] text-[#A99D93] pt-4 border-t border-[#F2ECE2]">
+          奶白訂單行事曆 · 跨裝置即時同步
+        </div>
+      </aside>
+    </div>
+
+    <!-- 📄 頁面 1：主行事曆 -->
+    <div id="calendarPage" class="max-w-7xl mx-auto p-3 md:p-6 flex flex-col lg:grid lg:grid-cols-[18rem_1fr] lg:items-start gap-5">
+      <!-- 左側：工作區同步與新增訂單 -->
+      <div class="order-1 flex flex-col gap-4">
+        <div class="bg-white rounded-3xl soft-shadow p-5 border border-[#EFEAE1]">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm font-bold tracking-wide text-[#574C45]">工作區同步</h2>
+            <span id="syncBadge" class="inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-full bg-[#F5EFE6] text-[#8E7C6B]">
+              <span id="syncDot" class="w-2 h-2 rounded-full bg-[#C8B29D]"></span>
+              <span id="syncText">連線中...</span>
+            </span>
+          </div>
+
+          <label class="block text-[11px] text-[#9E9288] mb-1.5">共用工作區代碼（跨裝置輸入相同代碼）</label>
+          <div class="flex gap-2">
+            <input id="workspaceInput" type="text" value="main-orders"
+              class="flex-1 min-w-0 text-sm px-3 py-1.5 rounded-2xl bg-[#FAF7F2] border border-[#E9E2D7] text-[#574C45] focus:outline-none focus:ring-2 focus:ring-[#D7C3B0]" />
+            <button id="switchWorkspaceBtn"
+              class="px-3.5 py-1.5 text-xs font-medium bg-[#C8B29D] hover:bg-[#B89F88] text-white rounded-2xl transition">
+              切換
+            </button>
+          </div>
+          <button id="copyWorkspaceBtn"
+            class="mt-2.5 w-full text-xs text-[#9E9288] hover:text-[#574C45] py-1.5 border border-dashed border-[#DFD6C9] rounded-2xl transition">
+            複製代碼分享給其他裝置
+          </button>
+        </div>
+
+        <button id="openAddOrderBtn"
+          class="w-full py-3.5 bg-[#C8B29D] hover:bg-[#B89F88] text-white font-medium tracking-wide rounded-3xl soft-shadow transition flex items-center justify-center gap-2">
+          <span class="text-lg leading-none">＋</span> 新增訂單紀錄
+        </button>
+
+        <button id="quickGoManageBtn"
+          class="w-full py-2.5 bg-white hover:bg-[#FAF7F2] text-[#7D6C5D] text-xs font-bold rounded-2xl border border-[#EFEAE1] transition">
+          ☰ 前往「標籤與行事曆管理」
+        </button>
+      </div>
+
+      <!-- 右側主行事曆 -->
+      <main class="order-2 bg-white rounded-3xl soft-shadow border border-[#EFEAE1] overflow-hidden flex flex-col">
+        <div class="px-5 py-4 md:px-7 md:py-5 border-b border-[#F2ECE2] flex items-center justify-between bg-[#FFFEFC]">
+          <div class="flex items-center gap-3">
+            <h2 id="monthTitle" class="text-xl font-bold tracking-wide text-[#574C45]"></h2>
+            <button id="todayBtn" class="text-xs font-medium px-3 py-1 rounded-full bg-[#F5EFE6] hover:bg-[#EAE1D3] text-[#7D6C5D] transition">
+              今天
+            </button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="prevMonthBtn" class="w-9 h-9 rounded-full hover:bg-[#F5EFE6] flex items-center justify-center text-[#8C7B6B] text-lg transition">‹</button>
+            <button id="nextMonthBtn" class="w-9 h-9 rounded-full hover:bg-[#F5EFE6] flex items-center justify-center text-[#8C7B6B] text-lg transition">›</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-7 border-b border-[#F2ECE2] bg-[#FAF7F2]/80 text-center text-xs font-medium text-[#9E9288] py-2.5">
+          <div class="text-[#D49A9A]">日</div>
+          <div>一</div>
+          <div>二</div>
+          <div>三</div>
+          <div>四</div>
+          <div>五</div>
+          <div class="text-[#8FA8BE]">六</div>
+        </div>
+
+        <div id="calendarGrid" class="grid grid-cols-7 flex-1 divide-x divide-y divide-[#F4EFE6]"></div>
+      </main>
+    </div>
+
+    <!-- 📄 頁面 2：標籤與行事曆管理（含未付款名單、自訂行事曆、文字、照片與編輯預覽） -->
+    <div id="managePage" class="hidden max-w-6xl mx-auto p-3 md:p-6 space-y-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-xl font-bold text-[#574C45]">標籤與行事曆管理</h2>
+          <p class="text-xs text-[#9E9288] mt-0.5">管理柔和分類標籤、查看未付款名單，並可自行新增／編輯附帶文字與照片的行事曆</p>
+        </div>
+        <button type="button" id="backToCalFromManageBtn"
+          class="px-4 py-2 rounded-2xl bg-white hover:bg-[#FAF7F2] border border-[#EFEAE1] text-xs font-bold text-[#574C45] transition">
+          ← 回到行事曆
+        </button>
+      </div>
+
+      <!-- 區塊 A：柔和標籤分類與篩選 -->
+      <section class="bg-white rounded-3xl soft-shadow p-5 md:p-6 border border-[#EFEAE1]">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-base font-bold text-[#574C45]">分類標籤</h3>
+          <button id="toggleAddTagBtn" class="text-xs text-[#A88F79] hover:underline font-bold">＋ 新增標籤</button>
+        </div>
+
+        <div id="addTagForm" class="hidden mb-4 p-4 bg-[#FAF7F2] rounded-2xl border border-[#EFEAE1] space-y-3">
+          <input id="newTagName" type="text" placeholder="標籤名稱（例：客製蛋糕）"
+            class="w-full text-sm px-3.5 py-2 rounded-xl bg-white border border-[#E9E2D7] focus:outline-none focus:ring-2 focus:ring-[#D7C3B0]" />
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <input id="newTagColor" type="color" value="#E8B4A0" class="w-8 h-8 rounded-lg cursor-pointer border-0 bg-transparent" />
+              <span class="text-xs text-[#9E9288]">選擇柔和色</span>
+            </div>
+            <div class="flex gap-2">
+              <button id="cancelTagBtn" class="px-3 py-1.5 text-xs text-[#9E9288] hover:bg-[#EFEAE1] rounded-xl">取消</button>
+              <button id="saveTagBtn" class="px-4 py-1.5 text-xs bg-[#C8B29D] text-white font-bold rounded-xl hover:bg-[#B89F88]">加入</button>
+            </div>
+          </div>
+        </div>
+
+        <ul id="tagList" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2"></ul>
+      </section>
+
+      <!-- 區塊 A-2：未付款名單統整（預設收合，點選後展開） -->
+      <section class="bg-white rounded-3xl soft-shadow p-5 md:p-6 border border-[#EFEAE1]">
+        <button type="button" id="toggleUnpaidListBtn"
+          class="w-full flex items-center justify-between gap-3 text-left group">
+          <div class="flex items-center gap-2.5">
+            <span class="text-base">💰</span>
+            <div>
+              <h3 class="text-base font-bold text-[#574C45]">未付款名單</h3>
+              <p id="unpaidSummaryText" class="text-xs text-[#9E9288] mt-0.5">點擊展開查看所有未付款訂單</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 flex-shrink-0">
+            <span id="unpaidCountBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-[#FDF0F0] text-[#C47E7E]">
+              0 筆
+            </span>
+            <span id="unpaidArrowIcon" class="text-[#9E9288] text-sm transition-transform duration-200">▼</span>
+          </div>
+        </button>
+
+        <div id="unpaidListContainer" class="hidden mt-4 pt-4 border-t border-[#F2ECE2] space-y-2.5"></div>
+      </section>
+
+      <!-- 區塊 B：自行新增 / 編輯行事曆（含即時預覽） -->
+      <section class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <form id="customCalForm" class="bg-white rounded-3xl soft-shadow p-5 md:p-6 border border-[#EFEAE1] space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 id="customCalFormTitle" class="text-base font-bold text-[#574C45]">新增行事曆</h3>
+            <button type="button" id="resetCustomCalBtn" class="hidden text-xs text-[#9E9288] hover:text-[#574C45]">取消編輯</button>
+          </div>
+          <input type="hidden" id="customCalId" />
+
+          <div>
+            <label class="block text-xs font-medium text-[#8C7B6B] mb-1">行事曆名稱 *</label>
+            <input id="customCalTitle" type="text" required placeholder="例如：12月節慶檔期行事曆"
+              class="w-full px-3.5 py-2.5 text-sm rounded-2xl bg-[#FAF7F2] border border-[#E9E2D7] focus:outline-none focus:ring-2 focus:ring-[#D7C3B0]" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-[#8C7B6B] mb-1">日期 *</label>
+              <input id="customCalDate" type="date" required
+                class="w-full px-3 py-2 text-sm rounded-2xl bg-[#FAF7F2] border border-[#E9E2D7] focus:outline-none focus:ring-2 focus:ring-[#D7C3B0]" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-[#8C7B6B] mb-1">綁定工作區代碼</label>
+              <input id="customCalWorkspace" type="text" placeholder="main-orders"
+                class="w-full px-3 py-2 text-sm rounded-2xl bg-[#FAF7F2] border border-[#E9E2D7] focus:outline-none focus:ring-2 focus:ring-[#D7C3B0]" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-[#8C7B6B] mb-1">文字說明</label>
+            <textarea id="customCalDesc" rows="3" placeholder="寫下這個行事曆的用途、備註或活動內容..."
+              class="w-full px-3.5 py-2.5 text-sm rounded-2xl bg-[#FAF7F2] border border-[#E9E2D7] focus:outline-none focus:ring-2 focus:ring-[#D7C3B0]"></textarea>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="block text-xs font-medium text-[#8C7B6B]">行事曆照片</label>
+              <span class="text-[11px] text-[#A99D93]">不限尺寸與大小，可多張上傳</span>
+            </div>
+            <label for="customCalPhotosInput"
+              class="flex flex-col items-center justify-center gap-1 py-3.5 px-4 rounded-2xl border-2 border-dashed border-[#DFD6C9] bg-[#FAF7F2]/70 hover:bg-[#F5EFE6] cursor-pointer transition">
+              <span class="text-lg">🖼️</span>
+              <span class="text-xs font-medium text-[#7D6C5D]">點擊上傳照片</span>
+              <span id="customCalUploadStatus" class="text-[11px] text-[#A99D93]"></span>
+            </label>
+            <input id="customCalPhotosInput" type="file" accept="image/*" multiple class="hidden" />
+          </div>
+
+          <button type="submit"
+            class="w-full py-3 bg-[#C8B29D] hover:bg-[#B89F88] text-white text-sm font-bold rounded-2xl transition">
+            儲存行事曆
+          </button>
+        </form>
+
+        <div class="bg-white rounded-3xl soft-shadow p-5 md:p-6 border border-[#EFEAE1] flex flex-col">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-base font-bold text-[#574C45]">編輯即時預覽</h3>
+            <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-[#F5EFE6] text-[#8E7C6B]">預覽模式</span>
+          </div>
+
+          <div id="customCalPreviewCard" class="flex-1 rounded-2xl bg-[#FAF7F2] border border-[#EFEAE1] p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span id="previewCalTitle" class="text-base font-bold text-[#574C45]">行事曆名稱預覽</span>
+              <span id="previewCalDate" class="text-xs text-[#9E9288]">—</span>
+            </div>
+            <div class="text-[11px] text-[#A88F79]">工作區：<span id="previewCalWorkspace">main-orders</span></div>
+            <p id="previewCalDesc" class="text-sm text-[#6E5F53] whitespace-pre-wrap leading-relaxed">文字說明會顯示在這裡...</p>
+            <div id="previewCalPhotosGrid" class="grid grid-cols-3 gap-2 pt-1"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 區塊 C：已建立的自訂行事曆列表 -->
+      <section class="bg-white rounded-3xl soft-shadow p-5 md:p-6 border border-[#EFEAE1]">
+        <h3 class="text-base font-bold text-[#574C45] mb-3">已建立的行事曆</h3>
+        <div id="customCalList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </section>
+    </div>
+
+    <!-- 註冊者管理 Modal（僅 mucake 可使用） -->
+    <div id="registrantModal" class="fixed inset-0 bg-[#4A3F37]/35 backdrop-blur-[3px] hidden items-center justify-center p-4 z-50">
+      <div class="bg-[#FFFEFC] rounded-3xl shadow-xl w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden border border-[#EFEAE1]">
+        <div class="px-6 py-4 border-b border-[#F2ECE2] flex items-center justify-between bg-[#FAF7F2]/70">
+          <div>
+            <h3 class="font-bold text-lg text-[#574C45]">註冊者管理</h3>
+            <p class="text-xs text-[#9E9288]">確認核准後，該帳號才能登入使用行事曆</p>
+          </div>
+          <button type="button" id="closeRegistrantModalBtn" class="w-8 h-8 rounded-full hover:bg-[#EFEAE1] text-[#9E9288] text-xl leading-none">&times;</button>
+        </div>
+
+        <div class="p-5 overflow-y-auto space-y-6 flex-1">
+          <section>
+            <h4 class="text-xs font-bold text-[#C47E7E] uppercase tracking-wider mb-2.5">待審核申請</h4>
+            <div id="pendingUsersList" class="space-y-2.5"></div>
+          </section>
+
+          <section>
+            <h4 class="text-xs font-bold text-[#5F8570] uppercase tracking-wider mb-2.5">已核准 / 全部帳號</h4>
+            <div id="approvedUsersList" class="space-y-2.5"></div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1️⃣ 當天所有訂單列表 Modal -->
+    <div id="dayListModal" class="fixed inset-0 bg-[#4A3F37]/30 backdrop-blur-[3px] hidden items-center justify-center p-4 z-40">
+      <div class="bg-[#FFFEFC] rounded-3xl shadow-xl w-full max-w-md max-h-[85vh] flex flex-col overflow-hidden border border-[#EFEAE1]">
+        <div class="px-6 py-4 border-b border-[#F2ECE2] flex items-center justify-between bg-[#FAF7F2]/60">
+          <div>
+            <h3 id="dayListTitle" class="font-bold text-lg text-[#574C45]"></h3>
+            <p id="dayListSubtitle" class="text-xs text-[#9E9288] mt-0.5"></p>
+          </div>
+          <button id="closeDayListBtn" class="w-8 h-8 rounded-full hover:bg-[#EFEAE1] text-[#9E9288] text-xl leading-none flex items-center justify-center transition">&times;</button>
+        </div>
+
+        <div id="dayListContainer" class="p-5 space-y-3 overflow-y-auto flex-1"></div>
+
+        <div class="px-6 py-4 border-t border-[#F2ECE2] bg-[#FAF7F2]/40">
+          <button id="addOrderFromDayBtn"
+            class="w-full py-2.5 bg-[#C8B29D] hover:bg-[#B89F88] text-white text-sm font-medium rounded-2xl transition flex items-center justify-center gap-1.5">
+            <span>＋</span> 新增這天的訂單
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2️⃣ 單筆訂單：閱讀模式 Modal -->
+    <div id="orderViewModal" class="fixed inset-0 bg-[#4A3F37]/35 backdrop-blur-[3px] hidden items-center justify-center p-4 z-50">
+      <div class="bg-[#FFFEFC] rounded-3xl shadow-xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden border border-[#EFEAE1]">
+        <div class="px-5 py-4 border-b border-[#F2ECE2] flex items-center justify-between bg-[#FAF7F2]/60 gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <button type="button" id="viewBackToDayListBtn"
+              class="text-xs font-medium px-2.5 py-1 rounded-full bg-[#EFEAE1] hover:bg-[#E4DBCC] text-[#6E5F53] transition flex-shrink-0">
+              ← 列表
+            </button>
+            <h3 class="font-bold text-[#574C45] truncate">訂單內容</h3>
+          </div>
+          <div class="flex items-center gap-2 flex-shrink-0">
+            <button type="button" id="enterEditModeBtn"
+              class="text-xs font-medium px-3.5 py-1.5 rounded-full bg-[#C8B29D] hover:bg-[#B89F88] text-white transition flex items-center gap-1">
+              ✎ 編輯
+            </button>
+            <button id="closeViewModalBtn" class="w-8 h-8 rounded-full hover:bg-[#EFEAE1] text-[#9E9288] text-xl leading-none flex items-center justify-center transition">&times;</button>
+          </div>
+        </div>
+
+        <div id="orderViewContent" class="p-6 space-y-5 overflow-y-auto flex-1"></div>
+      </div>
+    </div>
+
+    <!-- 3️⃣ 單筆訂單：新增 / 編輯模式 Modal -->
+    <div id="orderModal" class="fixed inset-0 bg-[#4A3F37]/35 backdrop-blur-[3px] hidden items-center justify-center p-4 z-50">
+      <div class="bg-[#FFFEFC] rounded-3xl shadow-xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden border border-[#EFEAE1]">
+        <div class="px-6 py-4 border-b border-[#F2ECE2] flex items-center justify-between bg-[#FAF7F2]/60">
+          <div class="flex items-center gap-2">
+            <button type="button" id="backFromEditBtn"
+              class="hidden text-xs font-medium px-2.5 py-1 rounded-full bg-[#EFEAE1] hover:bg-[#E4DBCC] text-[#6E5F53] transition">
+              ← 返回
+            </button>
+            <h3 id="modalTitle" class="font-bold text-[#574C45]">新增訂單</h3>
+          </div>
+          <button id="closeModalBtn" class="w-8 h-8 rounded-full hover:bg-[#EFEAE1] text-[#9E9288] text-xl leading-none flex items-center justify-center transition">&times;</button>
+        </div>
+
+        <form id="orderForm" class="p-6 space-y-4 overflow-y-auto flex-1">
+          <input type="hidden" id="orderId" />
+
+          <div>
+            <label class="block text-xs font-medium text-[#8C7B6B] mb-1.5">訂單標題 / 客戶名稱 *</label>
+            <input id="orderTitle" type="text" required placeholder="例如：林小姐 - 6吋芋泥布丁蛋糕"
+              class="w-full px-3.5 py-2.5 text-sm rounded-2xl bg-[#FAF7F2] border border-[#E9E2D7] text-[#574C45] focus:outline-none focus:ring-2 focus:ring-[#D7C3B0]" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-[#8C7B6B] mb-1.5">日期 *</label>
+              <input id="orderDate" type="date" required
+                class="w-full px-3.5 py-2 text-sm rounded-2xl bg-[#FAF7F2] border border-[#E9E2D7] text-[#574C45] focus:outline-none focus:ring-2 focus:ring-[#D7C3B0]" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-[#8C7B6B] mb-1.5">時間（選填）</label>
+              <input id="orderTime" type="time"
+                class="w-full px-3.5 py-2 text-sm rounded-2xl bg-[#FAF7F2] border border-[#E9E2D7] text-[#574C45] focus:outline-none focus:ring-2 focus:ring-[#D7C3B0]" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-[#8C7B6B] mb-1.5">金額（NT$）</label>
+              <div class="relative">
+                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-medium text-[#A89A8E]">$</span>
+                <input id="orderAmount" type="number" min="0" step="1" placeholder="0"
+                  class="w-full pl-7 pr-3.5 py-2 text-sm rounded-2xl bg-[#FAF7F2] border border-[#E9E2D7] text-[#574C45] focus:outline-none focus:ring-2 focus:ring-[#D7C3B0]" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-[#8C7B6B] mb-1.5">付款狀態</label>
+              <input type="hidden" id="orderPaid" value="false" />
+              <div class="flex p-1 rounded-2xl bg-[#F5EFE6] border border-[#EAE1D3] h-[38px]">
+                <button type="button" id="payStatusUnpaidBtn"
+                  class="flex-1 text-xs font-medium rounded-xl transition flex items-center justify-center gap-1">
+                  未付款
+                </button>
+                <button type="button" id="payStatusPaidBtn"
+                  class="flex-1 text-xs font-medium rounded-xl transition flex items-center justify-center gap-1">
+                  已付款
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-[#8C7B6B] mb-1.5">標籤分類</label>
+            <select id="orderTag"
+              class="w-full px-3.5 py-2.5 text-sm rounded-2xl bg-[#FAF7F2] border border-[#E9E2D7] text-[#574C45] focus:outline-none focus:ring-2 focus:ring-[#D7C3B0]"></select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-[#8C7B6B] mb-1.5">詳細紀錄 / 備註</label>
+            <textarea id="orderNote" rows="3" placeholder="輸入電話、取貨方式、客製細節..."
+              class="w-full px-3.5 py-2.5 text-sm rounded-2xl bg-[#FAF7F2] border border-[#E9E2D7] text-[#574C45] focus:outline-none focus:ring-2 focus:ring-[#D7C3B0]"></textarea>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="block text-xs font-medium text-[#8C7B6B]">訂單照片 / 參考圖</label>
+              <span class="text-[11px] text-[#A99D93]">不限尺寸與大小，可多張上傳</span>
+            </div>
+
+            <label for="orderPhotosInput"
+              class="flex flex-col items-center justify-center gap-1 py-4 px-4 rounded-2xl border-2 border-dashed border-[#DFD6C9] bg-[#FAF7F2]/70 hover:bg-[#F5EFE6] cursor-pointer transition">
+              <span class="text-xl">📷</span>
+              <span class="text-xs font-medium text-[#7D6C5D]">點擊選擇照片上傳</span>
+              <span id="uploadStatusText" class="text-[11px] text-[#A99D93]"></span>
+            </label>
+            <input id="orderPhotosInput" type="file" accept="image/*" multiple class="hidden" />
+
+            <div id="photoPreviewGrid" class="grid grid-cols-3 gap-2.5 mt-3"></div>
+          </div>
+
+          <div class="flex items-center justify-between pt-3 border-t border-[#F2ECE2]">
+            <button type="button" id="deleteOrderBtn"
+              class="hidden px-3.5 py-2 text-sm font-medium text-[#C97B7B] hover:bg-[#FCEEEE] rounded-2xl transition">
+              刪除訂單
+            </button>
+            <div class="flex gap-2 ml-auto">
+              <button type="button" id="cancelModalBtn"
+                class="px-4 py-2 text-sm font-medium text-[#8C7B6B] hover:bg-[#F5EFE6] rounded-2xl transition">
+                取消
+              </button>
+              <button type="submit" id="saveOrderBtn"
+                class="px-5 py-2 text-sm font-medium bg-[#C8B29D] hover:bg-[#B89F88] text-white rounded-2xl transition">
+                儲存紀錄
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- 照片放大預覽 Lightbox -->
+    <div id="lightboxModal" class="fixed inset-0 bg-[#3B322C]/80 backdrop-blur-sm hidden items-center justify-center p-4 z-[60]">
+      <button id="closeLightboxBtn" class="absolute top-4 right-5 text-white/80 hover:text-white text-3xl leading-none">&times;</button>
+      <img id="lightboxImg" src="" alt="預覽照片" class="max-w-full max-h-[88vh] rounded-2xl shadow-2xl object-contain" />
+    </div>
   </div>
 
-  <!-- 主邏輯 + Firebase 雲端即時同步 -->
+  <!-- 主邏輯 -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
       getFirestore,
+      collection,
       doc,
-      onSnapshot,
-      setDoc
+      getDoc,
+      setDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -372,7 +617,6 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
-    let unsubscribeSnapshot = null;
 
     const DEFAULT_TAGS = [
       { id: "new", name: "新訂單", color: "#E8B8A2" },
@@ -382,16 +626,66 @@
       { id: "urgent", name: "急件", color: "#E3A7A7" }
     ];
 
+    const MAIN_ADMIN_USERNAME = "mucake";
+    const SESSION_KEY = "order_cal_session_user";
+    let currentUser = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+    let allUsers = [];
+    let unsubscribeUsers = null;
+    let unsubscribeWorkspace = null;
+
     let workspaceId = localStorage.getItem("order_cal_workspace") || "main-orders";
     let currentDate = new Date();
     let tags = [...DEFAULT_TAGS];
     let orders = [];
+    let customCalendars = [];
     let activeTagIds = new Set(DEFAULT_TAGS.map(t => t.id));
 
     let selectedDayStr = "";
     let currentViewingOrder = null;
     let currentModalPhotos = [];
+    let customCalDraftPhotos = [];
     let editOrigin = "";
+
+    function isMainAdmin() {
+      return Boolean(
+        currentUser &&
+        currentUser.username === MAIN_ADMIN_USERNAME &&
+        currentUser.role === "admin"
+      );
+    }
+
+    // DOM
+    const authScreen = document.getElementById("authScreen");
+    const appScreen = document.getElementById("appScreen");
+    const tabLoginBtn = document.getElementById("tabLoginBtn");
+    const tabRegisterBtn = document.getElementById("tabRegisterBtn");
+    const loginForm = document.getElementById("loginForm");
+    const registerForm = document.getElementById("registerForm");
+    const authMessage = document.getElementById("authMessage");
+    const regMessage = document.getElementById("regMessage");
+
+    const openDrawerBtn = document.getElementById("openDrawerBtn");
+    const drawerBackdrop = document.getElementById("drawerBackdrop");
+    const closeDrawerBtn = document.getElementById("closeDrawerBtn");
+    const navCalendarBtn = document.getElementById("navCalendarBtn");
+    const navTagsAndCalendarsBtn = document.getElementById("navTagsAndCalendarsBtn");
+    const quickGoManageBtn = document.getElementById("quickGoManageBtn");
+    const backToCalFromManageBtn = document.getElementById("backToCalFromManageBtn");
+    const headerPageTitle = document.getElementById("headerPageTitle");
+    const calendarPage = document.getElementById("calendarPage");
+    const managePage = document.getElementById("managePage");
+
+    const openRegistrantMgrBtn = document.getElementById("openRegistrantMgrBtn");
+    const registrantModal = document.getElementById("registrantModal");
+    const closeRegistrantModalBtn = document.getElementById("closeRegistrantModalBtn");
+    const pendingUsersList = document.getElementById("pendingUsersList");
+    const approvedUsersList = document.getElementById("approvedUsersList");
+    const pendingBadge = document.getElementById("pendingBadge");
+    const drawerPendingCount = document.getElementById("drawerPendingCount");
+
+    const currentUserLabel = document.getElementById("currentUserLabel");
+    const currentShopLabel = document.getElementById("currentShopLabel");
+    const logoutBtn = document.getElementById("logoutBtn");
 
     const syncBadge = document.getElementById("syncBadge");
     const syncDot = document.getElementById("syncDot");
@@ -400,7 +694,26 @@
     const monthTitle = document.getElementById("monthTitle");
     const calendarGrid = document.getElementById("calendarGrid");
     const tagList = document.getElementById("tagList");
-    const compactCalendarQuery = window.matchMedia("(max-width: 640px)");
+
+    // 未付款名單 DOM
+    const toggleUnpaidListBtn = document.getElementById("toggleUnpaidListBtn");
+    const unpaidSummaryText = document.getElementById("unpaidSummaryText");
+    const unpaidCountBadge = document.getElementById("unpaidCountBadge");
+    const unpaidArrowIcon = document.getElementById("unpaidArrowIcon");
+    const unpaidListContainer = document.getElementById("unpaidListContainer");
+
+    // 自訂行事曆表單與預覽
+    const customCalForm = document.getElementById("customCalForm");
+    const customCalFormTitle = document.getElementById("customCalFormTitle");
+    const resetCustomCalBtn = document.getElementById("resetCustomCalBtn");
+    const customCalId = document.getElementById("customCalId");
+    const customCalTitle = document.getElementById("customCalTitle");
+    const customCalDate = document.getElementById("customCalDate");
+    const customCalWorkspace = document.getElementById("customCalWorkspace");
+    const customCalDesc = document.getElementById("customCalDesc");
+    const customCalPhotosInput = document.getElementById("customCalPhotosInput");
+    const customCalUploadStatus = document.getElementById("customCalUploadStatus");
+    const customCalList = document.getElementById("customCalList");
 
     const dayListModal = document.getElementById("dayListModal");
     const dayListTitle = document.getElementById("dayListTitle");
@@ -428,7 +741,295 @@
     const lightboxImg = document.getElementById("lightboxImg");
 
     workspaceInput.value = workspaceId;
+    customCalWorkspace.value = workspaceId;
 
+    // 確保唯一主要管理者 mucake / betty0522 存在
+    async function ensureAdminAccount() {
+      const adminRef = doc(db, "users", MAIN_ADMIN_USERNAME);
+      const snap = await getDoc(adminRef);
+      if (!snap.exists()) {
+        await setDoc(adminRef, {
+          username: MAIN_ADMIN_USERNAME,
+          password: "betty0522",
+          shopName: "主要管理中心",
+          name: "主要管理者",
+          gmail: "",
+          role: "admin",
+          status: "approved",
+          createdAt: Date.now()
+        });
+      }
+    }
+
+    function switchPage(page) {
+      drawerBackdrop.classList.add("hidden");
+      if (page === "manage") {
+        calendarPage.classList.add("hidden");
+        managePage.classList.remove("hidden");
+        headerPageTitle.textContent = "標籤與行事曆管理";
+        renderUnpaidList();
+        renderCustomCalendarPreview();
+        renderCustomCalendarList();
+      } else {
+        managePage.classList.add("hidden");
+        calendarPage.classList.remove("hidden");
+        headerPageTitle.textContent = "訂單小手帳";
+        renderCalendar();
+      }
+    }
+
+    openDrawerBtn.onclick = () => drawerBackdrop.classList.remove("hidden");
+    closeDrawerBtn.onclick = () => drawerBackdrop.classList.add("hidden");
+    drawerBackdrop.onclick = (e) => {
+      if (e.target === drawerBackdrop) drawerBackdrop.classList.add("hidden");
+    };
+    navCalendarBtn.onclick = () => switchPage("calendar");
+    navTagsAndCalendarsBtn.onclick = () => switchPage("manage");
+    quickGoManageBtn.onclick = () => switchPage("manage");
+    backToCalFromManageBtn.onclick = () => switchPage("calendar");
+
+    // 未付款名單展開／收合
+    toggleUnpaidListBtn.onclick = () => {
+      const isHidden = unpaidListContainer.classList.toggle("hidden");
+      unpaidArrowIcon.style.transform = isHidden ? "rotate(0deg)" : "rotate(180deg)";
+      if (!isHidden) renderUnpaidList();
+    };
+
+    // 登入 / 註冊切換
+    tabLoginBtn.onclick = () => {
+      tabLoginBtn.className = "py-2 text-xs font-bold rounded-xl bg-white text-[#574C45] shadow-xs transition";
+      tabRegisterBtn.className = "py-2 text-xs font-medium rounded-xl text-[#8C7B6B] hover:text-[#574C45] transition";
+      loginForm.classList.remove("hidden");
+      registerForm.classList.add("hidden");
+      authMessage.textContent = "";
+    };
+    tabRegisterBtn.onclick = () => {
+      tabRegisterBtn.className = "py-2 text-xs font-bold rounded-xl bg-white text-[#574C45] shadow-xs transition";
+      tabLoginBtn.className = "py-2 text-xs font-medium rounded-xl text-[#8C7B6B] hover:text-[#574C45] transition";
+      registerForm.classList.remove("hidden");
+      loginForm.classList.add("hidden");
+      regMessage.textContent = "";
+    };
+
+    registerForm.onsubmit = async (e) => {
+      e.preventDefault();
+      regMessage.textContent = "送出中...";
+      const username = document.getElementById("regUsername").value.trim().toLowerCase();
+      const password = document.getElementById("regPassword").value;
+      const shopName = document.getElementById("regShopName").value.trim();
+      const name = document.getElementById("regName").value.trim();
+      const gmail = document.getElementById("regGmail").value.trim();
+
+      if (username === MAIN_ADMIN_USERNAME) {
+        regMessage.className = "text-xs text-center text-[#C47E7E] min-h-[18px]";
+        regMessage.textContent = "此帳號為主要管理者保留帳號，無法註冊。";
+        return;
+      }
+
+      try {
+        const userRef = doc(db, "users", username);
+        const existing = await getDoc(userRef);
+        if (existing.exists()) {
+          regMessage.className = "text-xs text-center text-[#C47E7E] min-h-[18px]";
+          regMessage.textContent = "此帳號已被註冊，請換一個帳號。";
+          return;
+        }
+        await setDoc(userRef, {
+          username,
+          password,
+          shopName,
+          name,
+          gmail,
+          role: "member",
+          status: "pending",
+          createdAt: Date.now()
+        });
+        registerForm.reset();
+        regMessage.className = "text-xs text-center text-[#5F8570] min-h-[18px]";
+        regMessage.textContent = "註冊成功！請等待主要管理者核准後再登入。";
+      } catch (err) {
+        console.error(err);
+        regMessage.className = "text-xs text-center text-[#C47E7E] min-h-[18px]";
+        regMessage.textContent = "註冊失敗，請確認 Firestore 規則是否已開放。";
+      }
+    };
+
+    loginForm.onsubmit = async (e) => {
+      e.preventDefault();
+      authMessage.textContent = "驗證中...";
+      const username = document.getElementById("loginUsername").value.trim().toLowerCase();
+      const password = document.getElementById("loginPassword").value;
+
+      try {
+        const userRef = doc(db, "users", username);
+        const snap = await getDoc(userRef);
+        if (!snap.exists() || snap.data().password !== password) {
+          authMessage.textContent = "帳號或密碼錯誤。";
+          return;
+        }
+        const userData = snap.data();
+        if (userData.status === "pending") {
+          authMessage.textContent = "您的帳號仍在審核中，請等待主要管理者確認。";
+          return;
+        }
+        if (userData.status === "rejected" || userData.status === "disabled") {
+          authMessage.textContent = "此帳號尚未核准或已被停用，請聯繫主要管理者。";
+          return;
+        }
+
+        const effectiveRole = username === MAIN_ADMIN_USERNAME ? "admin" : "member";
+        currentUser = {
+          username: userData.username,
+          name: userData.name,
+          shopName: userData.shopName,
+          gmail: userData.gmail,
+          role: effectiveRole
+        };
+        localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+        authMessage.textContent = "";
+        enterApp();
+      } catch (err) {
+        console.error(err);
+        authMessage.textContent = "登入失敗，請稍後再試。";
+      }
+    };
+
+    logoutBtn.onclick = () => {
+      currentUser = null;
+      localStorage.removeItem(SESSION_KEY);
+      if (unsubscribeUsers) { unsubscribeUsers(); unsubscribeUsers = null; }
+      if (unsubscribeWorkspace) { unsubscribeWorkspace(); unsubscribeWorkspace = null; }
+      appScreen.classList.add("hidden");
+      authScreen.classList.remove("hidden");
+    };
+
+    function enterApp() {
+      authScreen.classList.add("hidden");
+      appScreen.classList.remove("hidden");
+      currentUserLabel.textContent = `${currentUser.name}（${currentUser.username}）`;
+      currentShopLabel.textContent = currentUser.shopName || "";
+
+      const canManageUsers = isMainAdmin();
+      openRegistrantMgrBtn.classList.toggle("hidden", !canManageUsers);
+
+      if (canManageUsers) {
+        subscribeUsers();
+      } else {
+        if (unsubscribeUsers) { unsubscribeUsers(); unsubscribeUsers = null; }
+        pendingBadge.classList.add("hidden");
+      }
+      loadWorkspace();
+      switchPage("calendar");
+    }
+
+    // 註冊者管理（僅 mucake）
+    function subscribeUsers() {
+      if (!isMainAdmin()) return;
+      if (unsubscribeUsers) unsubscribeUsers();
+      unsubscribeUsers = onSnapshot(collection(db, "users"), (snapshot) => {
+        allUsers = snapshot.docs.map(d => d.data());
+        renderRegistrantLists();
+      });
+    }
+
+    async function updateUserStatus(username, status) {
+      if (!isMainAdmin()) {
+        alert("權限不足：僅主要管理者 mucake 可審核帳號。");
+        return;
+      }
+      if (username === MAIN_ADMIN_USERNAME) return;
+      await updateDoc(doc(db, "users", username), { status });
+    }
+
+    function renderRegistrantLists() {
+      if (!isMainAdmin()) return;
+      const pending = allUsers.filter(u => u.username !== MAIN_ADMIN_USERNAME && u.status === "pending");
+      const others = allUsers.filter(u => u.username !== MAIN_ADMIN_USERNAME && u.status !== "pending");
+
+      pendingBadge.textContent = `待審 ${pending.length}`;
+      pendingBadge.classList.toggle("hidden", pending.length === 0);
+      drawerPendingCount.textContent = pending.length;
+
+      pendingUsersList.innerHTML = pending.length
+        ? ""
+        : `<div class="text-xs text-[#A99D93] bg-[#FAF7F2] rounded-2xl p-4 text-center">目前沒有待審核的註冊申請</div>`;
+
+      pending.forEach(u => {
+        const card = document.createElement("div");
+        card.className = "p-4 rounded-2xl bg-[#FAF7F2] border border-[#EFEAE1] flex flex-col sm:flex-row sm:items-center justify-between gap-3";
+        card.innerHTML = `
+          <div class="space-y-0.5 text-sm">
+            <div class="font-bold text-[#574C45]">${u.shopName || "未填店名"} · ${u.name || ""}</div>
+            <div class="text-xs text-[#8C7B6B]">帳號：<span class="font-medium">${u.username}</span> ｜ Gmail：${u.gmail || "—"}</div>
+          </div>
+          <div class="flex gap-2 flex-shrink-0">
+            <button data-action="approve" class="px-3.5 py-1.5 text-xs font-bold rounded-xl bg-[#8FB29E] hover:bg-[#7CA38C] text-white transition">核准</button>
+            <button data-action="reject" class="px-3.5 py-1.5 text-xs font-bold rounded-xl bg-[#DF9F9F] hover:bg-[#CF8B8B] text-white transition">拒絕</button>
+          </div>
+        `;
+        card.querySelector('[data-action="approve"]').onclick = () => updateUserStatus(u.username, "approved");
+        card.querySelector('[data-action="reject"]').onclick = () => updateUserStatus(u.username, "rejected");
+        pendingUsersList.appendChild(card);
+      });
+
+      approvedUsersList.innerHTML = others.length
+        ? ""
+        : `<div class="text-xs text-[#A99D93] bg-[#FAF7F2] rounded-2xl p-4 text-center">尚無已處理的註冊帳號</div>`;
+
+      others.forEach(u => {
+        const statusMap = {
+          approved: { text: "已核准", cls: "bg-[#EDF5F0] text-[#5F8570]" },
+          rejected: { text: "已拒絕", cls: "bg-[#FDF0F0] text-[#C47E7E]" },
+          disabled: { text: "已停用", cls: "bg-[#EFEAE1] text-[#8C7B6B]" }
+        };
+        const st = statusMap[u.status] || { text: u.status, cls: "bg-[#EFEAE1] text-[#8C7B6B]" };
+
+        const card = document.createElement("div");
+        card.className = "p-4 rounded-2xl bg-white border border-[#EFEAE1] flex flex-col sm:flex-row sm:items-center justify-between gap-3";
+        card.innerHTML = `
+          <div class="space-y-0.5 text-sm">
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-[#574C45]">${u.shopName || "未填店名"} · ${u.name || ""}</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${st.cls}">${st.text}</span>
+            </div>
+            <div class="text-xs text-[#8C7B6B]">帳號：<span class="font-medium">${u.username}</span> ｜ Gmail：${u.gmail || "—"}</div>
+          </div>
+          <div class="flex gap-2 flex-shrink-0">
+            ${u.status !== "approved"
+              ? `<button data-action="approve" class="px-3 py-1.5 text-xs font-medium rounded-xl bg-[#EDF5F0] text-[#5F8570] hover:bg-[#DFEDE4] transition">核准</button>`
+              : `<button data-action="disable" class="px-3 py-1.5 text-xs font-medium rounded-xl bg-[#F5EFE6] text-[#7D6C5D] hover:bg-[#EAE1D3] transition">停用</button>`
+            }
+            <button data-action="delete" class="px-3 py-1.5 text-xs font-medium rounded-xl bg-[#FDF0F0] text-[#C47E7E] hover:bg-[#F9E2E2] transition">刪除</button>
+          </div>
+        `;
+        const approveBtn = card.querySelector('[data-action="approve"]');
+        const disableBtn = card.querySelector('[data-action="disable"]');
+        if (approveBtn) approveBtn.onclick = () => updateUserStatus(u.username, "approved");
+        if (disableBtn) disableBtn.onclick = () => updateUserStatus(u.username, "disabled");
+        card.querySelector('[data-action="delete"]').onclick = async () => {
+          if (!isMainAdmin()) return alert("權限不足");
+          if (!confirm(`確定要刪除帳號「${u.username}」嗎？`)) return;
+          await deleteDoc(doc(db, "users", u.username));
+        };
+        approvedUsersList.appendChild(card);
+      });
+    }
+
+    openRegistrantMgrBtn.onclick = () => {
+      if (!isMainAdmin()) {
+        alert("只有主要管理者 mucake 可以使用註冊者管理。");
+        return;
+      }
+      drawerBackdrop.classList.add("hidden");
+      registrantModal.classList.remove("hidden");
+      registrantModal.classList.add("flex");
+    };
+    closeRegistrantModalBtn.onclick = () => {
+      registrantModal.classList.add("hidden");
+      registrantModal.classList.remove("flex");
+    };
+
+    // 付款狀態切換
     function setPaymentStatus(isPaid) {
       orderPaidInput.value = isPaid ? "true" : "false";
       if (isPaid) {
@@ -439,7 +1040,6 @@
         payStatusPaidBtn.className = "flex-1 text-xs font-medium rounded-xl transition flex items-center justify-center gap-1 text-[#9E9288] hover:text-[#574C45]";
       }
     }
-
     payStatusUnpaidBtn.onclick = () => setPaymentStatus(false);
     payStatusPaidBtn.onclick = () => setPaymentStatus(true);
 
@@ -456,21 +1056,23 @@
     }
 
     function loadWorkspace() {
-      if (unsubscribeSnapshot) {
-        unsubscribeSnapshot();
-        unsubscribeSnapshot = null;
+      if (unsubscribeWorkspace) {
+        unsubscribeWorkspace();
+        unsubscribeWorkspace = null;
       }
 
       const docRef = doc(db, "workspaces", workspaceId);
-      unsubscribeSnapshot = onSnapshot(docRef, (snap) => {
+      unsubscribeWorkspace = onSnapshot(docRef, (snap) => {
         updateSyncStatus("cloud");
         if (snap.exists()) {
           const data = snap.data();
           tags = Array.isArray(data.tags) && data.tags.length ? data.tags : [...DEFAULT_TAGS];
           orders = Array.isArray(data.orders) ? data.orders : [];
+          customCalendars = Array.isArray(data.customCalendars) ? data.customCalendars : [];
         } else {
           tags = [...DEFAULT_TAGS];
           orders = [];
+          customCalendars = [];
           saveWorkspace();
         }
         syncActiveTags();
@@ -482,7 +1084,7 @@
     }
 
     async function saveWorkspace() {
-      const payload = { tags, orders, updatedAt: Date.now() };
+      const payload = { tags, orders, customCalendars, updatedAt: Date.now() };
       try {
         await setDoc(doc(db, "workspaces", workspaceId), payload);
       } catch (err) {
@@ -505,6 +1107,8 @@
       renderTags();
       renderTagOptions();
       renderCalendar();
+      renderCustomCalendarList();
+      renderUnpaidList();
       if (!dayListModal.classList.contains("hidden") && selectedDayStr) {
         renderDayList(selectedDayStr);
       }
@@ -515,14 +1119,14 @@
       tags.forEach(tag => {
         const isActive = activeTagIds.has(tag.id);
         const li = document.createElement("li");
-        li.className = "flex items-center justify-between group";
+        li.className = "flex items-center justify-between group bg-[#FAF7F2] rounded-2xl px-3 py-2 border border-[#EFEAE1]";
 
         const btn = document.createElement("button");
-        btn.className = `flex-1 flex items-center gap-2.5 px-3 py-2 rounded-2xl text-sm transition text-left ${
-          isActive ? "bg-[#FAF7F2] font-medium text-[#574C45]" : "text-[#B5AAA0] opacity-65 hover:opacity-100"
+        btn.className = `flex-1 flex items-center gap-2.5 text-sm transition text-left ${
+          isActive ? "font-bold text-[#574C45]" : "text-[#B5AAA0] opacity-65 hover:opacity-100"
         }`;
         btn.innerHTML = `
-          <span class="w-3.5 h-3.5 rounded-full flex-shrink-0 shadow-xs" style="background-color: ${tag.color}"></span>
+          <span class="w-3.5 h-3.5 rounded-full flex-shrink-0" style="background-color: ${tag.color}"></span>
           <span class="truncate">${tag.name}</span>
         `;
         btn.onclick = () => {
@@ -537,7 +1141,7 @@
         const delBtn = document.createElement("button");
         delBtn.textContent = "×";
         delBtn.title = "刪除標籤";
-        delBtn.className = "text-[#CFC5BA] hover:text-[#C97B7B] px-1.5 text-lg leading-none opacity-0 group-hover:opacity-100 transition";
+        delBtn.className = "text-[#C7BDB2] hover:text-[#C97B7B] px-1.5 text-lg leading-none transition";
         delBtn.onclick = () => {
           if (tags.length <= 1) return alert("至少需要保留一個標籤");
           if (!confirm(`確定要刪除「${tag.name}」標籤嗎？`)) return;
@@ -556,6 +1160,200 @@
       orderTagSelect.innerHTML = tags
         .map(t => `<option value="${t.id}">${t.name}</option>`)
         .join("");
+    }
+
+    function renderUnpaidList() {
+      const unpaidOrders = orders
+        .filter(o => !o.isPaid)
+        .sort((a, b) => (a.date || "").localeCompare(b.date || "") || (a.time || "").localeCompare(b.time || ""));
+
+      const totalAmount = unpaidOrders.reduce((sum, o) => {
+        const n = Number(o.amount);
+        return sum + (isNaN(n) ? 0 : n);
+      }, 0);
+
+      unpaidCountBadge.textContent = `${unpaidOrders.length} 筆`;
+      unpaidSummaryText.textContent = unpaidOrders.length
+        ? `共 ${unpaidOrders.length} 筆未付款 · 合計 ${formatCurrency(totalAmount) || "$0"}（點選展開／收合）`
+        : "目前沒有未付款的訂單";
+
+      unpaidListContainer.innerHTML = "";
+      if (unpaidOrders.length === 0) {
+        unpaidListContainer.innerHTML = `
+          <div class="text-xs text-[#A99D93] bg-[#FAF7F2] rounded-2xl p-5 text-center">
+            🎉 目前所有訂單都已付款完成！
+          </div>
+        `;
+        return;
+      }
+
+      unpaidOrders.forEach(order => {
+        const tag = tags.find(t => t.id === order.tagId) || { name: "未分類", color: "#C5BEB5" };
+        const amountText = formatCurrency(order.amount) || "未填金額";
+
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "w-full text-left p-3.5 rounded-2xl bg-[#FAF7F2] hover:bg-[#F5EFE6] border border-[#EFEAE1] transition flex items-center justify-between gap-3";
+        card.onclick = () => openOrderViewModal(order);
+
+        card.innerHTML = `
+          <div class="min-w-0 flex-1 space-y-1">
+            <div class="flex items-center flex-wrap gap-1.5">
+              <span class="text-[10px] font-medium text-white px-2 py-0.5 rounded-full" style="background-color: ${tag.color}">${tag.name}</span>
+              <span class="text-xs text-[#9E9288]">${order.date}${order.time ? " " + order.time : ""}</span>
+            </div>
+            <div class="text-sm font-bold text-[#574C45] truncate">${order.title}</div>
+          </div>
+          <div class="text-right flex-shrink-0">
+            <div class="text-sm font-bold text-[#C47E7E]">${amountText}</div>
+            <div class="text-[10px] text-[#9E9288]">點擊查看 / 編輯 ›</div>
+          </div>
+        `;
+        unpaidListContainer.appendChild(card);
+      });
+    }
+
+    // 自訂行事曆：即時預覽
+    function renderCustomCalendarPreview() {
+      document.getElementById("previewCalTitle").textContent = customCalTitle.value.trim() || "行事曆名稱預覽";
+      document.getElementById("previewCalDate").textContent = customCalDate.value || "—";
+      document.getElementById("previewCalWorkspace").textContent = customCalWorkspace.value.trim() || workspaceId;
+      document.getElementById("previewCalDesc").textContent = customCalDesc.value.trim() || "文字說明會顯示在這裡...";
+
+      const grid = document.getElementById("previewCalPhotosGrid");
+      grid.innerHTML = "";
+      customCalDraftPhotos.forEach((src, idx) => {
+        const wrap = document.createElement("div");
+        wrap.className = "relative aspect-square rounded-xl overflow-hidden border border-[#EFEAE1] bg-white";
+        const img = document.createElement("img");
+        img.src = src;
+        img.className = "w-full h-full object-cover cursor-zoom-in";
+        img.onclick = () => openLightbox(src);
+        const rm = document.createElement("button");
+        rm.type = "button";
+        rm.textContent = "×";
+        rm.className = "absolute top-1 right-1 w-5 h-5 rounded-full bg-[#574C45]/75 text-white text-xs leading-none";
+        rm.onclick = (e) => {
+          e.stopPropagation();
+          customCalDraftPhotos.splice(idx, 1);
+          renderCustomCalendarPreview();
+        };
+        wrap.appendChild(img);
+        wrap.appendChild(rm);
+        grid.appendChild(wrap);
+      });
+    }
+
+    [customCalTitle, customCalDate, customCalWorkspace, customCalDesc].forEach(el => {
+      el.addEventListener("input", renderCustomCalendarPreview);
+    });
+
+    customCalPhotosInput.onchange = async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      customCalUploadStatus.textContent = `處理 ${files.length} 張照片中...`;
+      for (const file of files) {
+        try {
+          customCalDraftPhotos.push(await compressImageFile(file));
+        } catch (err) {
+          console.error(err);
+        }
+      }
+      customCalUploadStatus.textContent = `已加入 ${files.length} 張照片`;
+      customCalPhotosInput.value = "";
+      renderCustomCalendarPreview();
+    };
+
+    function resetCustomCalForm() {
+      customCalForm.reset();
+      customCalId.value = "";
+      customCalWorkspace.value = workspaceId;
+      customCalDraftPhotos = [];
+      customCalUploadStatus.textContent = "";
+      customCalFormTitle.textContent = "新增行事曆";
+      resetCustomCalBtn.classList.add("hidden");
+      renderCustomCalendarPreview();
+    }
+    resetCustomCalBtn.onclick = resetCustomCalForm;
+
+    customCalForm.onsubmit = async (e) => {
+      e.preventDefault();
+      const id = customCalId.value;
+      const item = {
+        id: id || `cal_${Date.now()}`,
+        title: customCalTitle.value.trim(),
+        date: customCalDate.value,
+        workspace: customCalWorkspace.value.trim() || workspaceId,
+        description: customCalDesc.value.trim(),
+        photos: [...customCalDraftPhotos]
+      };
+      if (id) {
+        customCalendars = customCalendars.map(c => c.id === id ? item : c);
+      } else {
+        customCalendars.push(item);
+      }
+      await saveWorkspace();
+      resetCustomCalForm();
+    };
+
+    function renderCustomCalendarList() {
+      customCalList.innerHTML = "";
+      if (!customCalendars.length) {
+        customCalList.innerHTML = `<div class="col-span-full text-xs text-[#A99D93] bg-[#FAF7F2] rounded-2xl p-5 text-center">尚未新增自訂行事曆，可在上方填寫並即時預覽。</div>`;
+        return;
+      }
+      customCalendars.forEach(cal => {
+        const card = document.createElement("div");
+        card.className = "rounded-2xl bg-[#FAF7F2] border border-[#EFEAE1] p-4 flex flex-col gap-3";
+        const photosHtml = (cal.photos || []).map(src =>
+          `<img src="${src}" class="w-16 h-16 rounded-xl object-cover border border-[#EFEAE1] cursor-zoom-in" />`
+        ).join("");
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="font-bold text-sm text-[#574C45]">${cal.title}</div>
+              <div class="text-[11px] text-[#9E9288]">${cal.date} · 工作區：${cal.workspace || workspaceId}</div>
+            </div>
+            <div class="flex gap-1.5 flex-shrink-0">
+              <button data-action="use" class="px-2.5 py-1 text-xs rounded-xl bg-[#EDF5F0] text-[#5F8570] font-medium">切換</button>
+              <button data-action="edit" class="px-2.5 py-1 text-xs rounded-xl bg-white border border-[#E9E2D7] text-[#574C45] font-medium">編輯預覽</button>
+              <button data-action="del" class="px-2.5 py-1 text-xs rounded-xl bg-[#FDF0F0] text-[#C47E7E] font-medium">刪除</button>
+            </div>
+          </div>
+          ${cal.description ? `<p class="text-xs text-[#6E5F53] whitespace-pre-wrap">${cal.description}</p>` : ""}
+          ${photosHtml ? `<div class="flex flex-wrap gap-2">${photosHtml}</div>` : ""}
+        `;
+
+        card.querySelectorAll("img").forEach((img, i) => {
+          img.onclick = () => openLightbox(cal.photos[i]);
+        });
+        card.querySelector('[data-action="use"]').onclick = () => {
+          workspaceId = cal.workspace || workspaceId;
+          workspaceInput.value = workspaceId;
+          localStorage.setItem("order_cal_workspace", workspaceId);
+          loadWorkspace();
+          switchPage("calendar");
+        };
+        card.querySelector('[data-action="edit"]').onclick = () => {
+          customCalId.value = cal.id;
+          customCalTitle.value = cal.title;
+          customCalDate.value = cal.date;
+          customCalWorkspace.value = cal.workspace || workspaceId;
+          customCalDesc.value = cal.description || "";
+          customCalDraftPhotos = Array.isArray(cal.photos) ? [...cal.photos] : [];
+          customCalFormTitle.textContent = "編輯行事曆（即時預覽中）";
+          resetCustomCalBtn.classList.remove("hidden");
+          renderCustomCalendarPreview();
+          customCalForm.scrollIntoView({ behavior: "smooth" });
+        };
+        card.querySelector('[data-action="del"]').onclick = async () => {
+          if (!confirm(`確定要刪除「${cal.title}」嗎？`)) return;
+          customCalendars = customCalendars.filter(c => c.id !== cal.id);
+          await saveWorkspace();
+        };
+        customCalList.appendChild(card);
+      });
     }
 
     function formatDate(y, m, d) {
@@ -641,8 +1439,7 @@
 
         cell.appendChild(dayHeader);
 
-        const isCompact = compactCalendarQuery.matches;
-        const maxShow = isCompact ? 1 : 3;
+        const maxShow = 3;
         dayOrders.slice(0, maxShow).forEach(order => {
           const tag = tags.find(t => t.id === order.tagId) || { color: "#C5BEB5" };
           const pill = document.createElement("div");
@@ -657,19 +1454,12 @@
         if (dayOrders.length > maxShow) {
           const more = document.createElement("div");
           more.className = "text-[10px] text-[#A89A8E] pl-1 font-medium";
-          more.textContent = isCompact
-            ? `+${dayOrders.length - maxShow} 筆`
-            : `+ 還有 ${dayOrders.length - maxShow} 筆...`;
+          more.textContent = `+ 還有 ${dayOrders.length - maxShow} 筆...`;
           cell.appendChild(more);
         }
 
         calendarGrid.appendChild(cell);
       }
-    }
-    if (compactCalendarQuery.addEventListener) {
-      compactCalendarQuery.addEventListener("change", renderCalendar);
-    } else {
-      compactCalendarQuery.addListener(renderCalendar);
     }
 
     function openDayListModal(dateStr) {
@@ -804,11 +1594,7 @@
           const img = document.createElement("img");
           img.src = src;
           img.className = "w-full aspect-square object-cover rounded-2xl border border-[#EFEAE1] cursor-zoom-in hover:opacity-90 transition";
-          img.onclick = () => {
-            lightboxImg.src = src;
-            lightboxModal.classList.remove("hidden");
-            lightboxModal.classList.add("flex");
-          };
+          img.onclick = () => openLightbox(src);
           viewPhotoGrid.appendChild(img);
         });
       }
@@ -875,11 +1661,7 @@
         const img = document.createElement("img");
         img.src = src;
         img.className = "w-full h-full object-cover cursor-zoom-in";
-        img.onclick = () => {
-          lightboxImg.src = src;
-          lightboxModal.classList.remove("hidden");
-          lightboxModal.classList.add("flex");
-        };
+        img.onclick = () => openLightbox(src);
 
         const rmBtn = document.createElement("button");
         rmBtn.type = "button";
@@ -896,6 +1678,12 @@
         wrap.appendChild(rmBtn);
         photoPreviewGrid.appendChild(wrap);
       });
+    }
+
+    function openLightbox(src) {
+      lightboxImg.src = src;
+      lightboxModal.classList.remove("hidden");
+      lightboxModal.classList.add("flex");
     }
 
     function compressImageFile(file, maxWidth = 900, quality = 0.68) {
@@ -931,8 +1719,7 @@
 
       for (const file of files) {
         try {
-          const dataUrl = await compressImageFile(file);
-          currentModalPhotos.push(dataUrl);
+          currentModalPhotos.push(await compressImageFile(file));
         } catch (err) {
           console.error("圖片讀取失敗:", err);
         }
@@ -984,9 +1771,7 @@
       currentViewingOrder = null;
       closeOrderModal();
       await saveWorkspace();
-      if (selectedDayStr) {
-        openDayListModal(selectedDayStr);
-      }
+      if (selectedDayStr) openDayListModal(selectedDayStr);
     };
 
     document.getElementById("prevMonthBtn").onclick = () => {
@@ -1069,6 +1854,7 @@
       if (!val) return;
       workspaceId = val;
       localStorage.setItem("order_cal_workspace", workspaceId);
+      customCalWorkspace.value = workspaceId;
       loadWorkspace();
     };
     document.getElementById("copyWorkspaceBtn").onclick = async () => {
@@ -1076,7 +1862,16 @@
       alert(`已複製工作區代碼：${workspaceId}`);
     };
 
-    loadWorkspace();
+    (async () => {
+      try {
+        await ensureAdminAccount();
+      } catch (err) {
+        console.warn("初始化管理者帳號略過或失敗：", err);
+      }
+      if (currentUser && currentUser.username) {
+        enterApp();
+      }
+    })();
   </script>
 </body>
 </html>

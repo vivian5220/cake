@@ -244,7 +244,7 @@
           </div>
           <div class="flex items-center gap-2">
             <span class="hidden sm:inline-flex items-center gap-1 text-[11px] text-[#9E9288] bg-[#FAF7F2] px-2.5 py-1 rounded-full border border-[#EFEAE1]">
-              <span class="text-[#DF9F9F] font-bold">🛌 公休</span> 點擊日期旁「休」可切換
+              <span class="text-[#DF9F9F] font-bold">🛌 公休</span> 點擊日期可設定或取消
             </span>
             <button id="prevMonthBtn" class="w-9 h-9 rounded-full hover:bg-[#F5EFE6] flex items-center justify-center text-[#8C7B6B] text-lg transition">‹</button>
             <button id="nextMonthBtn" class="w-9 h-9 rounded-full hover:bg-[#F5EFE6] flex items-center justify-center text-[#8C7B6B] text-lg transition">›</button>
@@ -1481,18 +1481,12 @@
         dayLabel.textContent = dayNum;
         leftGroup.appendChild(dayLabel);
 
-        const holidayBtn = document.createElement("button");
-        holidayBtn.type = "button";
-        holidayBtn.title = isHoliday ? "取消公休日" : "設為公休日";
-        holidayBtn.className = isHoliday
-          ? "text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-[#DF9F9F] text-white shadow-2xs hover:bg-[#CF8B8B] transition flex-shrink-0"
-          : "text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-[#F5EFE6]/70 text-[#B5AAA0] hover:bg-[#EFEAE1] hover:text-[#7D6C5D] transition flex-shrink-0";
-        holidayBtn.textContent = isHoliday ? "🛌 公休" : "休";
-        holidayBtn.onclick = (e) => {
-          e.stopPropagation();
-          toggleHoliday(dateStr);
-        };
-        leftGroup.appendChild(holidayBtn);
+        if (isHoliday) {
+          const holidayBadge = document.createElement("span");
+          holidayBadge.className = "text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-[#DF9F9F] text-white shadow-2xs flex-shrink-0";
+          holidayBadge.textContent = "🛌 公休";
+          leftGroup.appendChild(holidayBadge);
+        }
 
         dayHeader.appendChild(leftGroup);
 

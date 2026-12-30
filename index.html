@@ -3,6 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#FAF8F5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="format-detection" content="telephone=no" />
+  <link rel="manifest" href="manifest.webmanifest" />
   <title>Mu.cake 客製化蛋糕預訂系統</title>
   <style>
     :root {
@@ -197,6 +202,54 @@
     .rte-editor h2 { font-size: 1.18rem; margin: 6px 0; }
     .rte-editor h3 { font-size: 1.05rem; margin: 6px 0; }
     .rte-editor ul { padding-left: 20px; margin: 6px 0; }
+
+    @media (max-width: 600px) {
+      body { padding: 64px 10px 40px; }
+      .topbar { height: 54px; }
+      .wrap { width: 100%; }
+      header { padding: 10px 0 14px; }
+      header h1 { font-size: 1.45rem; }
+      .card { border-radius: 14px; padding: 16px 14px; margin-bottom: 12px; }
+      .title { font-size: 0.95rem; }
+      input, select, textarea {
+        font-size: 16px;
+        min-height: 44px;
+        padding: 10px 12px;
+      }
+      .chip { min-height: 42px; justify-content: center; padding: 8px 12px; }
+      .btn { min-height: 48px; }
+      .btn-sm { min-height: 40px; }
+      .row { gap: 8px; }
+      .row > * { min-width: 0; }
+      .gallery-grid { gap: 8px; }
+      .photo-caption { padding: 7px 8px; }
+      .item { align-items: flex-start; }
+      .item-actions { width: 100%; }
+      .item-actions .btn-sm { flex: 1; }
+      .editor-topbar { height: 54px; padding: 0 10px; }
+      .editor-topbar-title { font-size: 0.9rem; }
+      .pill-btn { min-height: 40px; padding: 6px 12px; }
+      .editor-pane, .preview-pane { padding: 16px 10px; }
+      .preview-frame { border-radius: 12px; padding: 14px 10px; }
+      .img-panel { grid-template-columns: 78px 1fr; gap: 10px; padding: 10px; }
+      .img-thumb-box { width: 78px; height: 78px; }
+      .img-actions { gap: 6px; }
+      .ghost-pill { min-height: 38px; }
+      .link-head { flex-wrap: wrap; }
+      .radio-row { gap: 12px; }
+      .rte-toolbar { gap: 2px; }
+      .rte-btn { min-width: 36px; min-height: 38px; }
+      .rte-editor { min-height: 180px; }
+    }
+
+    @media (max-width: 380px) {
+      body { padding-left: 8px; padding-right: 8px; }
+      .gallery-grid { grid-template-columns: 1fr; }
+      .card { padding-left: 12px; padding-right: 12px; }
+      .drawer { width: min(270px, 82vw); }
+      .img-panel { grid-template-columns: 1fr; }
+      .img-thumb-box { width: 100%; height: 160px; }
+    }
 
     @media (max-width: 860px) {
       .editor-body { grid-template-columns: 1fr; overflow: auto; }

@@ -223,7 +223,7 @@
             </button>
           </div>
           <p class="mt-2 text-[11px] text-[#A99D93] leading-relaxed">
-            每位註冊帳號皆有獨立行事曆與訂貨清單，跨裝置登入同一帳號即可同步。
+            照片已改存 Google Drive，訂單同步備份至 Google 試算表，Firestore 僅儲存文字與連結。
           </p>
         </div>
 
@@ -296,7 +296,6 @@
         </div>
       </div>
 
-      <!-- 頂部：已進貨 / 未進貨 切換總覽 -->
       <section class="grid grid-cols-3 gap-2.5 md:gap-3">
         <button type="button" id="filterStatusAllBtn"
           class="p-3.5 md:p-4 rounded-3xl border text-left transition soft-shadow">
@@ -315,7 +314,6 @@
         </button>
       </section>
 
-      <!-- 自訂訂貨分類列 -->
       <section class="bg-white rounded-3xl soft-shadow p-4 md:p-5 border border-[#EFEAE1] space-y-3">
         <div class="flex items-center justify-between gap-2 flex-wrap">
           <h3 class="text-sm font-bold text-[#574C45]">訂貨分類</h3>
@@ -336,7 +334,6 @@
         <div id="purchaseCatTabs" class="flex flex-wrap gap-2"></div>
       </section>
 
-      <!-- 訂貨品項列表 -->
       <section class="bg-white rounded-3xl soft-shadow p-4 md:p-6 border border-[#EFEAE1]">
         <div class="flex items-center justify-between mb-3">
           <h3 id="purchaseListTitle" class="text-base font-bold text-[#574C45]">全部品項</h3>
@@ -359,7 +356,6 @@
         </button>
       </div>
 
-      <!-- 區塊 A：柔和標籤分類與篩選 -->
       <section class="bg-white rounded-3xl soft-shadow p-5 md:p-6 border border-[#EFEAE1]">
         <div class="flex items-center justify-between mb-4">
           <h3 class="text-base font-bold text-[#574C45]">分類標籤</h3>
@@ -384,7 +380,6 @@
         <ul id="tagList" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2"></ul>
       </section>
 
-      <!-- 區塊 A-2：未付款名單統整（預設收合，點選後展開） -->
       <section class="bg-white rounded-3xl soft-shadow p-5 md:p-6 border border-[#EFEAE1]">
         <button type="button" id="toggleUnpaidListBtn"
           class="w-full flex items-center justify-between gap-3 text-left group">
@@ -406,7 +401,6 @@
         <div id="unpaidListContainer" class="hidden mt-4 pt-4 border-t border-[#F2ECE2] space-y-2.5"></div>
       </section>
 
-      <!-- 區塊 B：自行新增 / 編輯行事曆（含即時預覽） -->
       <section class="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <form id="customCalForm" class="bg-white rounded-3xl soft-shadow p-5 md:p-6 border border-[#EFEAE1] space-y-4">
           <div class="flex items-center justify-between">
@@ -425,7 +419,7 @@
             <div>
               <label class="block text-xs font-medium text-[#8C7B6B] mb-1">日期 *</label>
               <input id="customCalDate" type="date" required
-                class="w-full px-3 py-2 text-sm rounded-2xl bg-[#FAF7F2] border border-[#E9E2D7] focus:outline-none focus:ring-2 focus:ring-[#D7C3B0]" />
+                class="w-full px-3.5 py-2 text-sm rounded-2xl bg-[#FAF7F2] border border-[#E9E2D7] focus:outline-none focus:ring-2 focus:ring-[#D7C3B0]" />
             </div>
             <div>
               <label class="block text-xs font-medium text-[#8C7B6B] mb-1">所屬工作區代碼</label>
@@ -443,7 +437,7 @@
           <div>
             <div class="flex items-center justify-between mb-1">
               <label class="block text-xs font-medium text-[#8C7B6B]">行事曆照片</label>
-              <span class="text-[11px] text-[#A99D93]">不限尺寸與大小，可多張上傳</span>
+              <span class="text-[11px] text-[#A99D93]">自動壓縮並存至 Google Drive</span>
             </div>
             <label for="customCalPhotosInput"
               class="flex flex-col items-center justify-center gap-1 py-3.5 px-4 rounded-2xl border-2 border-dashed border-[#DFD6C9] bg-[#FAF7F2]/70 hover:bg-[#F5EFE6] cursor-pointer transition">
@@ -478,14 +472,13 @@
         </div>
       </section>
 
-      <!-- 區塊 C：已建立的自訂行事曆列表 -->
       <section class="bg-white rounded-3xl soft-shadow p-5 md:p-6 border border-[#EFEAE1]">
         <h3 class="text-base font-bold text-[#574C45] mb-3">已建立的行事曆</h3>
         <div id="customCalList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
       </section>
     </div>
 
-    <!-- 訂貨品項：新增 / 編輯 Modal -->
+    <!-- 訂貨品項 Modal -->
     <div id="purchaseModal" class="fixed inset-0 bg-[#4A3F37]/35 backdrop-blur-[3px] hidden items-center justify-center p-4 z-50">
       <div class="bg-[#FFFEFC] rounded-3xl shadow-xl w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden border border-[#EFEAE1]">
         <div class="px-6 py-4 border-b border-[#F2ECE2] flex items-center justify-between bg-[#FAF7F2]/60">
@@ -495,19 +488,16 @@
 
         <form id="purchaseForm" class="p-6 space-y-4 overflow-y-auto flex-1">
           <input type="hidden" id="purchaseItemId" />
-
           <div>
             <label class="block text-xs font-medium text-[#8C7B6B] mb-1.5">分類</label>
             <select id="purchaseItemCat"
               class="w-full px-3.5 py-2.5 text-sm rounded-2xl bg-[#FAF7F2] border border-[#E9E2D7] text-[#574C45] focus:outline-none focus:ring-2 focus:ring-[#D7C3B0]"></select>
           </div>
-
           <div>
             <label class="block text-xs font-medium text-[#8C7B6B] mb-1.5">品項名稱 *</label>
             <input id="purchaseItemName" type="text" required placeholder="例如：動物性鮮奶油、6吋蛋糕盒"
               class="w-full px-3.5 py-2.5 text-sm rounded-2xl bg-[#FAF7F2] border border-[#E9E2D7] text-[#574C45] focus:outline-none focus:ring-2 focus:ring-[#D7C3B0]" />
           </div>
-
           <div class="grid grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-medium text-[#8C7B6B] mb-1.5">需要數量 *</label>
@@ -520,49 +510,36 @@
                 class="w-full px-3.5 py-2 text-sm rounded-2xl bg-[#FAF7F2] border border-[#E9E2D7] text-[#574C45] focus:outline-none focus:ring-2 focus:ring-[#D7C3B0]" />
             </div>
           </div>
-
           <div>
             <label class="block text-xs font-medium text-[#8C7B6B] mb-1.5">進貨狀態</label>
             <input type="hidden" id="purchaseItemStatus" value="pending" />
             <div class="flex p-1 rounded-2xl bg-[#F5EFE6] border border-[#EAE1D3] h-[40px]">
               <button type="button" id="purchaseStatusPendingBtn"
-                class="flex-1 text-xs font-bold rounded-xl transition flex items-center justify-center gap-1">
-                未進貨
-              </button>
+                class="flex-1 text-xs font-bold rounded-xl transition flex items-center justify-center gap-1">未進貨</button>
               <button type="button" id="purchaseStatusReceivedBtn"
-                class="flex-1 text-xs font-bold rounded-xl transition flex items-center justify-center gap-1">
-                已進貨
-              </button>
+                class="flex-1 text-xs font-bold rounded-xl transition flex items-center justify-center gap-1">已進貨</button>
             </div>
           </div>
-
           <div>
             <label class="block text-xs font-medium text-[#8C7B6B] mb-1.5">備註（廠商、規格等）</label>
             <textarea id="purchaseItemNote" rows="2" placeholder="輸入廠商名稱、預計到貨日或規格..."
               class="w-full px-3.5 py-2.5 text-sm rounded-2xl bg-[#FAF7F2] border border-[#E9E2D7] text-[#574C45] focus:outline-none focus:ring-2 focus:ring-[#D7C3B0]"></textarea>
           </div>
-
           <div class="flex items-center justify-between pt-3 border-t border-[#F2ECE2]">
             <button type="button" id="deletePurchaseItemBtn"
-              class="hidden px-3.5 py-2 text-sm font-medium text-[#C97B7B] hover:bg-[#FCEEEE] rounded-2xl transition">
-              刪除品項
-            </button>
+              class="hidden px-3.5 py-2 text-sm font-medium text-[#C97B7B] hover:bg-[#FCEEEE] rounded-2xl transition">刪除品項</button>
             <div class="flex gap-2 ml-auto">
               <button type="button" id="cancelPurchaseModalBtn"
-                class="px-4 py-2 text-sm font-medium text-[#8C7B6B] hover:bg-[#F5EFE6] rounded-2xl transition">
-                取消
-              </button>
+                class="px-4 py-2 text-sm font-medium text-[#8C7B6B] hover:bg-[#F5EFE6] rounded-2xl transition">取消</button>
               <button type="submit"
-                class="px-5 py-2 text-sm font-bold bg-[#C8B29D] hover:bg-[#B89F88] text-white rounded-2xl transition">
-                儲存
-              </button>
+                class="px-5 py-2 text-sm font-bold bg-[#C8B29D] hover:bg-[#B89F88] text-white rounded-2xl transition">儲存</button>
             </div>
           </div>
         </form>
       </div>
     </div>
 
-    <!-- 註冊者管理 Modal（僅 mucake 可使用） -->
+    <!-- 註冊者管理 Modal -->
     <div id="registrantModal" class="fixed inset-0 bg-[#4A3F37]/35 backdrop-blur-[3px] hidden items-center justify-center p-4 z-50">
       <div class="bg-[#FFFEFC] rounded-3xl shadow-xl w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden border border-[#EFEAE1]">
         <div class="px-6 py-4 border-b border-[#F2ECE2] flex items-center justify-between bg-[#FAF7F2]/70">
@@ -572,13 +549,11 @@
           </div>
           <button type="button" id="closeRegistrantModalBtn" class="w-8 h-8 rounded-full hover:bg-[#EFEAE1] text-[#9E9288] text-xl leading-none">&times;</button>
         </div>
-
         <div class="p-5 overflow-y-auto space-y-6 flex-1">
           <section>
             <h4 class="text-xs font-bold text-[#C47E7E] uppercase tracking-wider mb-2.5">待審核申請</h4>
             <div id="pendingUsersList" class="space-y-2.5"></div>
           </section>
-
           <section>
             <h4 class="text-xs font-bold text-[#5F8570] uppercase tracking-wider mb-2.5">已核准 / 全部帳號</h4>
             <div id="approvedUsersList" class="space-y-2.5"></div>
@@ -587,7 +562,7 @@
       </div>
     </div>
 
-    <!-- 1️⃣ 當天所有訂單列表 Modal（含尺寸與內餡統計） -->
+    <!-- 1️⃣ 當天所有訂單列表 Modal -->
     <div id="dayListModal" class="fixed inset-0 bg-[#4A3F37]/30 backdrop-blur-[3px] hidden items-center justify-center p-4 z-40">
       <div class="bg-[#FFFEFC] rounded-3xl shadow-xl w-full max-w-lg max-h-[88vh] flex flex-col overflow-hidden border border-[#EFEAE1]">
         <div class="px-6 py-4 border-b border-[#F2ECE2] flex items-start justify-between gap-2 bg-[#FAF7F2]/60">
@@ -597,12 +572,8 @@
           </div>
           <button id="closeDayListBtn" class="w-8 h-8 rounded-full hover:bg-[#EFEAE1] text-[#9E9288] text-xl leading-none flex items-center justify-center transition flex-shrink-0">&times;</button>
         </div>
-
-        <!-- 當天備料統計區 -->
         <div id="dayStatsSummary" class="px-6 py-3 bg-[#FAF7F2] border-b border-[#F2ECE2] space-y-2"></div>
-
         <div id="dayListContainer" class="p-5 space-y-3 overflow-y-auto flex-1"></div>
-
         <div class="px-6 py-4 border-t border-[#F2ECE2] bg-[#FAF7F2]/40">
           <button id="addOrderFromDayBtn"
             class="w-full py-2.5 bg-[#C8B29D] hover:bg-[#B89F88] text-white text-sm font-medium rounded-2xl transition flex items-center justify-center gap-1.5">
@@ -618,20 +589,15 @@
         <div class="px-5 py-4 border-b border-[#F2ECE2] flex items-center justify-between bg-[#FAF7F2]/60 gap-2">
           <div class="flex items-center gap-2 min-w-0">
             <button type="button" id="viewBackToDayListBtn"
-              class="text-xs font-medium px-2.5 py-1 rounded-full bg-[#EFEAE1] hover:bg-[#E4DBCC] text-[#6E5F53] transition flex-shrink-0">
-              ← 列表
-            </button>
+              class="text-xs font-medium px-2.5 py-1 rounded-full bg-[#EFEAE1] hover:bg-[#E4DBCC] text-[#6E5F53] transition flex-shrink-0">← 列表</button>
             <h3 class="font-bold text-[#574C45] truncate">訂單內容</h3>
           </div>
           <div class="flex items-center gap-2 flex-shrink-0">
             <button type="button" id="enterEditModeBtn"
-              class="text-xs font-medium px-3.5 py-1.5 rounded-full bg-[#C8B29D] hover:bg-[#B89F88] text-white transition flex items-center gap-1">
-              ✎ 編輯
-            </button>
+              class="text-xs font-medium px-3.5 py-1.5 rounded-full bg-[#C8B29D] hover:bg-[#B89F88] text-white transition flex items-center gap-1">✎ 編輯</button>
             <button id="closeViewModalBtn" class="w-8 h-8 rounded-full hover:bg-[#EFEAE1] text-[#9E9288] text-xl leading-none flex items-center justify-center transition">&times;</button>
           </div>
         </div>
-
         <div id="orderViewContent" class="p-6 space-y-5 overflow-y-auto flex-1"></div>
       </div>
     </div>
@@ -642,9 +608,7 @@
         <div class="px-6 py-4 border-b border-[#F2ECE2] flex items-center justify-between bg-[#FAF7F2]/60">
           <div class="flex items-center gap-2">
             <button type="button" id="backFromEditBtn"
-              class="hidden text-xs font-medium px-2.5 py-1 rounded-full bg-[#EFEAE1] hover:bg-[#E4DBCC] text-[#6E5F53] transition">
-              ← 返回
-            </button>
+              class="hidden text-xs font-medium px-2.5 py-1 rounded-full bg-[#EFEAE1] hover:bg-[#E4DBCC] text-[#6E5F53] transition">← 返回</button>
             <h3 id="modalTitle" class="font-bold text-[#574C45]">新增訂單</h3>
           </div>
           <button id="closeModalBtn" class="w-8 h-8 rounded-full hover:bg-[#EFEAE1] text-[#9E9288] text-xl leading-none flex items-center justify-center transition">&times;</button>
@@ -652,7 +616,6 @@
 
         <form id="orderForm" class="p-6 space-y-4 overflow-y-auto flex-1">
           <input type="hidden" id="orderId" />
-
           <div>
             <label class="block text-xs font-medium text-[#8C7B6B] mb-1.5">訂單標題 / 客戶名稱 *</label>
             <input id="orderTitle" type="text" required placeholder="例如：林小姐 - 蛋糕訂單"
@@ -672,7 +635,6 @@
             </div>
           </div>
 
-          <!-- 尺寸選擇 -->
           <div>
             <label class="block text-xs font-medium text-[#8C7B6B] mb-1.5">尺寸</label>
             <input type="hidden" id="orderSize" value="" />
@@ -685,16 +647,13 @@
             </div>
           </div>
 
-          <!-- 內餡選擇（預設只複選；按「管理內餡」才顯示刪除鍵） -->
           <div class="space-y-2">
             <div class="flex items-center justify-between gap-2">
               <label class="block text-xs font-medium text-[#8C7B6B]">內餡（可複選）</label>
               <div class="flex items-center gap-2">
                 <span class="text-[11px] text-[#A99D93]">會自動列入每日備料統計</span>
                 <button type="button" id="toggleEditFillingsBtn"
-                  class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#F5EFE6] hover:bg-[#EAE1D3] text-[#7D6C5D] transition">
-                  管理內餡
-                </button>
+                  class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#F5EFE6] hover:bg-[#EAE1D3] text-[#7D6C5D] transition">管理內餡</button>
               </div>
             </div>
             <div id="orderFillingChips" class="flex flex-wrap gap-1.5"></div>
@@ -702,9 +661,7 @@
               <input id="newFillingInput" type="text" placeholder="輸入您要新增的內餡名稱..."
                 class="flex-1 text-xs px-3 py-2 rounded-xl bg-[#FAF7F2] border border-[#E9E2D7] text-[#574C45] focus:outline-none focus:ring-2 focus:ring-[#D7C3B0]" />
               <button type="button" id="addFillingBtn"
-                class="px-3 py-2 text-xs font-bold rounded-xl bg-[#F5EFE6] hover:bg-[#EAE1D3] text-[#7D6C5D] transition flex-shrink-0">
-                ＋ 加入
-              </button>
+                class="px-3 py-2 text-xs font-bold rounded-xl bg-[#F5EFE6] hover:bg-[#EAE1D3] text-[#7D6C5D] transition flex-shrink-0">＋ 加入</button>
             </div>
           </div>
 
@@ -722,13 +679,9 @@
               <input type="hidden" id="orderPaid" value="false" />
               <div class="flex p-1 rounded-2xl bg-[#F5EFE6] border border-[#EAE1D3] h-[38px]">
                 <button type="button" id="payStatusUnpaidBtn"
-                  class="flex-1 text-xs font-medium rounded-xl transition flex items-center justify-center gap-1">
-                  未付款
-                </button>
+                  class="flex-1 text-xs font-medium rounded-xl transition flex items-center justify-center gap-1">未付款</button>
                 <button type="button" id="payStatusPaidBtn"
-                  class="flex-1 text-xs font-medium rounded-xl transition flex items-center justify-center gap-1">
-                  已付款
-                </button>
+                  class="flex-1 text-xs font-medium rounded-xl transition flex items-center justify-center gap-1">已付款</button>
               </div>
             </div>
           </div>
@@ -748,7 +701,7 @@
           <div>
             <div class="flex items-center justify-between mb-1.5">
               <label class="block text-xs font-medium text-[#8C7B6B]">訂單照片 / 參考圖</label>
-              <span class="text-[11px] text-[#A99D93]">不限尺寸與大小，可多張上傳</span>
+              <span class="text-[11px] text-[#A99D93]">自動壓縮並存至 Google Drive</span>
             </div>
 
             <label for="orderPhotosInput"
@@ -764,18 +717,12 @@
 
           <div class="flex items-center justify-between pt-3 border-t border-[#F2ECE2]">
             <button type="button" id="deleteOrderBtn"
-              class="hidden px-3.5 py-2 text-sm font-medium text-[#C97B7B] hover:bg-[#FCEEEE] rounded-2xl transition">
-              刪除訂單
-            </button>
+              class="hidden px-3.5 py-2 text-sm font-medium text-[#C97B7B] hover:bg-[#FCEEEE] rounded-2xl transition">刪除訂單</button>
             <div class="flex gap-2 ml-auto">
               <button type="button" id="cancelModalBtn"
-                class="px-4 py-2 text-sm font-medium text-[#8C7B6B] hover:bg-[#F5EFE6] rounded-2xl transition">
-                取消
-              </button>
+                class="px-4 py-2 text-sm font-medium text-[#8C7B6B] hover:bg-[#F5EFE6] rounded-2xl transition">取消</button>
               <button type="submit" id="saveOrderBtn"
-                class="px-5 py-2 text-sm font-medium bg-[#C8B29D] hover:bg-[#B89F88] text-white rounded-2xl transition">
-                儲存紀錄
-              </button>
+                class="px-5 py-2 text-sm font-medium bg-[#C8B29D] hover:bg-[#B89F88] text-white rounded-2xl transition">儲存紀錄</button>
             </div>
           </div>
         </form>
@@ -813,6 +760,9 @@
       measurementId: "G-HCRJSG3SNB"
     };
 
+    // 你的 Google Apps Script 網頁應用程式網址
+    const GAS_API_URL = "https://script.google.com/macros/s/AKfycbxpf1ll4W_3TgjcnLrukldz39x03LeAdh6VjM9FmmcR42idzsrvo3YAKf32X_MVVAqQ/exec";
+
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
@@ -830,7 +780,6 @@
       { id: "other", name: "其他" }
     ];
 
-    // 內餡完全清空，由使用者自行新增
     const DEFAULT_FILLINGS = [];
 
     const MAIN_ADMIN_USERNAME = "mucake";
@@ -848,7 +797,6 @@
         if (!parsed || !parsed.username) return null;
         return parsed;
       } catch (err) {
-        console.warn("讀取登入狀態失敗：", err);
         return null;
       }
     }
@@ -860,9 +808,7 @@
         } else {
           localStorage.removeItem(SESSION_KEY);
         }
-      } catch (err) {
-        console.warn("儲存登入狀態失敗：", err);
-      }
+      } catch (err) {}
     }
 
     let currentUser = readSavedSession();
@@ -878,13 +824,11 @@
     let holidays = new Set();
     let activeTagIds = new Set(DEFAULT_TAGS.map(t => t.id));
 
-    // 內餡清單（每個帳號獨立，預設為空）
     let fillingOptions = [];
     let fillingsInitialized = true;
     let selectedOrderFillings = [];
     let isEditingFillings = false;
 
-    // 訂貨系統資料（每個帳號獨立）
     let purchaseCategories = [...DEFAULT_PURCHASE_CATS];
     let purchaseItems = [];
     let purchaseStatusFilter = "all";
@@ -895,6 +839,7 @@
     let currentModalPhotos = [];
     let customCalDraftPhotos = [];
     let editOrigin = "";
+    let isUploadingPhotos = false;
 
     function isMainAdmin() {
       return Boolean(
@@ -930,7 +875,6 @@
     const purchasePage = document.getElementById("purchasePage");
     const managePage = document.getElementById("managePage");
 
-    // 訂貨系統 DOM
     const openAddPurchaseBtn = document.getElementById("openAddPurchaseBtn");
     const filterStatusAllBtn = document.getElementById("filterStatusAllBtn");
     const filterStatusPendingBtn = document.getElementById("filterStatusPendingBtn");
@@ -983,14 +927,12 @@
     const calendarGrid = document.getElementById("calendarGrid");
     const tagList = document.getElementById("tagList");
 
-    // 未付款名單 DOM
     const toggleUnpaidListBtn = document.getElementById("toggleUnpaidListBtn");
     const unpaidSummaryText = document.getElementById("unpaidSummaryText");
     const unpaidCountBadge = document.getElementById("unpaidCountBadge");
     const unpaidArrowIcon = document.getElementById("unpaidArrowIcon");
     const unpaidListContainer = document.getElementById("unpaidListContainer");
 
-    // 自訂行事曆表單與預覽
     const customCalForm = document.getElementById("customCalForm");
     const customCalFormTitle = document.getElementById("customCalFormTitle");
     const resetCustomCalBtn = document.getElementById("resetCustomCalBtn");
@@ -1030,6 +972,7 @@
     const orderPhotosInput = document.getElementById("orderPhotosInput");
     const photoPreviewGrid = document.getElementById("photoPreviewGrid");
     const uploadStatusText = document.getElementById("uploadStatusText");
+    const saveOrderBtn = document.getElementById("saveOrderBtn");
 
     const lightboxModal = document.getElementById("lightboxModal");
     const lightboxImg = document.getElementById("lightboxImg");
@@ -1043,7 +986,6 @@
     function computeDayStats(dayOrders) {
       const sizeCounts = {};
       const fillingCounts = {};
-
       dayOrders.forEach(order => {
         if (order.size) {
           const label = formatSizeLabel(order.size);
@@ -1055,11 +997,9 @@
           if (clean) fillingCounts[clean] = (fillingCounts[clean] || 0) + 1;
         });
       });
-
       return { sizeCounts, fillingCounts };
     }
 
-    // 尺寸按鈕互動
     function setOrderSize(size) {
       orderSizeInput.value = size || "";
       document.querySelectorAll(".size-btn").forEach(btn => {
@@ -1074,7 +1014,6 @@
       btn.onclick = () => setOrderSize(btn.dataset.size || "");
     });
 
-    // 內餡管理模式切換（預設關閉刪除鍵，避免誤按）
     function syncFillingEditButton() {
       toggleEditFillingsBtn.textContent = isEditingFillings ? "完成" : "管理內餡";
       toggleEditFillingsBtn.className = isEditingFillings
@@ -1088,7 +1027,6 @@
       renderFillingChips();
     };
 
-    // 內餡晶片渲染、新增與編輯模式刪除
     function renderFillingChips() {
       orderFillingChips.innerHTML = "";
       if (!fillingOptions.length) {
@@ -1121,7 +1059,6 @@
           const rmBtn = document.createElement("button");
           rmBtn.type = "button";
           rmBtn.textContent = "×";
-          rmBtn.title = "刪除此內餡選項";
           rmBtn.className = "opacity-80 hover:opacity-100 leading-none pl-0.5 font-bold";
           rmBtn.onclick = async (e) => {
             e.stopPropagation();
@@ -1133,7 +1070,6 @@
           };
           wrap.appendChild(rmBtn);
         }
-
         orderFillingChips.appendChild(wrap);
       });
     }
@@ -1236,17 +1172,13 @@
     };
 
     function renderPurchaseCatOptions() {
-      if (!purchaseCategories.length) {
-        purchaseCategories = [...DEFAULT_PURCHASE_CATS];
-      }
+      if (!purchaseCategories.length) purchaseCategories = [...DEFAULT_PURCHASE_CATS];
       purchaseItemCat.innerHTML = purchaseCategories
-        .map(c => `<option value="${c.id}">${c.name}</option>`)
-        .join("");
+        .map(c => `<option value="${c.id}">${c.name}</option>`).join("");
     }
 
     function renderPurchaseSystem() {
       renderPurchaseCatOptions();
-
       const totalCount = purchaseItems.length;
       const pendingCount = purchaseItems.filter(i => i.status !== "received").length;
       const receivedCount = purchaseItems.filter(i => i.status === "received").length;
@@ -1257,19 +1189,13 @@
       drawerNotReceivedCount.textContent = pendingCount;
 
       filterStatusAllBtn.className = `p-3.5 md:p-4 rounded-3xl border text-left transition soft-shadow ${
-        purchaseStatusFilter === "all"
-          ? "bg-[#C8B29D] border-[#C8B29D] text-white"
-          : "bg-white border-[#EFEAE1] text-[#574C45] hover:bg-[#FAF7F2]"
+        purchaseStatusFilter === "all" ? "bg-[#C8B29D] border-[#C8B29D] text-white" : "bg-white border-[#EFEAE1] text-[#574C45] hover:bg-[#FAF7F2]"
       }`;
       filterStatusPendingBtn.className = `p-3.5 md:p-4 rounded-3xl border text-left transition soft-shadow ${
-        purchaseStatusFilter === "pending"
-          ? "bg-[#DF9F9F] border-[#DF9F9F] text-white"
-          : "bg-white border-[#EFEAE1] text-[#C47E7E] hover:bg-[#FDF6F4]"
+        purchaseStatusFilter === "pending" ? "bg-[#DF9F9F] border-[#DF9F9F] text-white" : "bg-white border-[#EFEAE1] text-[#C47E7E] hover:bg-[#FDF6F4]"
       }`;
       filterStatusReceivedBtn.className = `p-3.5 md:p-4 rounded-3xl border text-left transition soft-shadow ${
-        purchaseStatusFilter === "received"
-          ? "bg-[#8FB29E] border-[#8FB29E] text-white"
-          : "bg-white border-[#EFEAE1] text-[#5F8570] hover:bg-[#F3F8F5]"
+        purchaseStatusFilter === "received" ? "bg-[#8FB29E] border-[#8FB29E] text-white" : "bg-white border-[#EFEAE1] text-[#5F8570] hover:bg-[#F3F8F5]"
       }`;
 
       purchaseCatTabs.innerHTML = "";
@@ -1277,9 +1203,7 @@
       allCatBtn.type = "button";
       allCatBtn.textContent = "全部分類";
       allCatBtn.className = `text-xs font-bold px-3.5 py-1.5 rounded-full transition ${
-        purchaseCatFilter === "all"
-          ? "bg-[#C8B29D] text-white"
-          : "bg-[#FAF7F2] text-[#7D6C5D] hover:bg-[#EFEAE1]"
+        purchaseCatFilter === "all" ? "bg-[#C8B29D] text-white" : "bg-[#FAF7F2] text-[#7D6C5D] hover:bg-[#EFEAE1]"
       }`;
       allCatBtn.onclick = () => { purchaseCatFilter = "all"; renderPurchaseSystem(); };
       purchaseCatTabs.appendChild(allCatBtn);
@@ -1287,9 +1211,7 @@
       purchaseCategories.forEach(cat => {
         const wrap = document.createElement("div");
         wrap.className = `inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold transition ${
-          purchaseCatFilter === cat.id
-            ? "bg-[#C8B29D] text-white"
-            : "bg-[#FAF7F2] text-[#7D6C5D] hover:bg-[#EFEAE1]"
+          purchaseCatFilter === cat.id ? "bg-[#C8B29D] text-white" : "bg-[#FAF7F2] text-[#7D6C5D] hover:bg-[#EFEAE1]"
         }`;
         const labelBtn = document.createElement("button");
         labelBtn.type = "button";
@@ -1300,7 +1222,6 @@
         const delBtn = document.createElement("button");
         delBtn.type = "button";
         delBtn.textContent = "×";
-        delBtn.title = "刪除分類";
         delBtn.className = "opacity-60 hover:opacity-100 leading-none pl-0.5";
         delBtn.onclick = async (e) => {
           e.stopPropagation();
@@ -1324,29 +1245,21 @@
       });
 
       const statusLabelMap = { all: "全部品項", pending: "未進貨清單", received: "已進貨清單" };
-      const catName = purchaseCatFilter === "all"
-        ? ""
-        : ` · ${purchaseCategories.find(c => c.id === purchaseCatFilter)?.name || ""}`;
+      const catName = purchaseCatFilter === "all" ? "" : ` · ${purchaseCategories.find(c => c.id === purchaseCatFilter)?.name || ""}`;
       purchaseListTitle.textContent = `${statusLabelMap[purchaseStatusFilter]}${catName}（${filtered.length}）`;
 
       purchaseItemsList.innerHTML = "";
       if (filtered.length === 0) {
-        purchaseItemsList.innerHTML = `
-          <div class="col-span-full text-xs text-[#A99D93] bg-[#FAF7F2] rounded-2xl p-8 text-center">
-            目前這個篩選條件下沒有訂貨品項，點擊右上角「＋ 新增訂貨品項」開始建立吧！
-          </div>
-        `;
+        purchaseItemsList.innerHTML = `<div class="col-span-full text-xs text-[#A99D93] bg-[#FAF7F2] rounded-2xl p-8 text-center">目前沒有訂貨品項。</div>`;
         return;
       }
 
       filtered.forEach(item => {
         const cat = purchaseCategories.find(c => c.id === item.catId) || { name: "未分類" };
         const isReceived = item.status === "received";
-
         const card = document.createElement("div");
         card.className = "rounded-2xl bg-[#FAF7F2] hover:bg-[#F5EFE6] border border-[#EFEAE1] p-4 transition flex items-start justify-between gap-3 cursor-pointer";
         card.onclick = () => openPurchaseModal(item);
-
         card.innerHTML = `
           <div class="min-w-0 flex-1 space-y-1">
             <div class="flex items-center flex-wrap gap-1.5">
@@ -1358,24 +1271,14 @@
           </div>
           <button type="button" data-action="toggle-status"
             class="flex-shrink-0 text-xs font-bold px-3 py-1.5 rounded-full transition ${
-              isReceived
-                ? "bg-[#8FB29E] hover:bg-[#7CA38C] text-white"
-                : "bg-[#DF9F9F] hover:bg-[#CF8B8B] text-white"
-            }">
-            ${isReceived ? "✓ 已進貨" : "未進貨"}
-          </button>
+              isReceived ? "bg-[#8FB29E] hover:bg-[#7CA38C] text-white" : "bg-[#DF9F9F] hover:bg-[#CF8B8B] text-white"
+            }">${isReceived ? "✓ 已進貨" : "未進貨"}</button>
         `;
-
         card.querySelector('[data-action="toggle-status"]').onclick = async (e) => {
           e.stopPropagation();
-          purchaseItems = purchaseItems.map(p =>
-            p.id === item.id
-              ? { ...p, status: isReceived ? "pending" : "received", updatedAt: Date.now() }
-              : p
-          );
+          purchaseItems = purchaseItems.map(p => p.id === item.id ? { ...p, status: isReceived ? "pending" : "received", updatedAt: Date.now() } : p);
           await saveWorkspace();
         };
-
         purchaseItemsList.appendChild(card);
       });
     }
@@ -1426,11 +1329,8 @@
         note: purchaseItemNote.value.trim(),
         updatedAt: Date.now()
       };
-      if (id) {
-        purchaseItems = purchaseItems.map(p => p.id === id ? newItem : p);
-      } else {
-        purchaseItems.push(newItem);
-      }
+      if (id) purchaseItems = purchaseItems.map(p => p.id === id ? newItem : p);
+      else purchaseItems.push(newItem);
       closePurchaseModal();
       await saveWorkspace();
     };
@@ -1443,14 +1343,12 @@
       await saveWorkspace();
     };
 
-    // 未付款名單展開／收合
     toggleUnpaidListBtn.onclick = () => {
       const isHidden = unpaidListContainer.classList.toggle("hidden");
       unpaidArrowIcon.style.transform = isHidden ? "rotate(0deg)" : "rotate(180deg)";
       if (!isHidden) renderUnpaidList();
     };
 
-    // 登入 / 註冊切換
     tabLoginBtn.onclick = () => {
       tabLoginBtn.className = "py-2 text-xs font-bold rounded-xl bg-white text-[#574C45] shadow-xs transition";
       tabRegisterBtn.className = "py-2 text-xs font-medium rounded-xl text-[#8C7B6B] hover:text-[#574C45] transition";
@@ -1480,7 +1378,6 @@
         regMessage.textContent = "此帳號為主要管理者保留帳號，無法註冊。";
         return;
       }
-
       try {
         const userRef = doc(db, "users", username);
         const existing = await getDoc(userRef);
@@ -1490,20 +1387,13 @@
           return;
         }
         await setDoc(userRef, {
-          username,
-          password,
-          shopName,
-          name,
-          gmail,
-          role: "member",
-          status: "pending",
-          createdAt: Date.now()
+          username, password, shopName, name, gmail,
+          role: "member", status: "pending", createdAt: Date.now()
         });
         registerForm.reset();
         regMessage.className = "text-xs text-center text-[#5F8570] min-h-[18px]";
         regMessage.textContent = "註冊成功！核准後將自動建立您的專屬行事曆與訂貨系統。";
       } catch (err) {
-        console.error(err);
         regMessage.className = "text-xs text-center text-[#C47E7E] min-h-[18px]";
         regMessage.textContent = "註冊失敗，請確認 Firestore 規則是否已開放。";
       }
@@ -1514,10 +1404,8 @@
       authMessage.textContent = "驗證中...";
       const username = document.getElementById("loginUsername").value.trim().toLowerCase();
       const password = document.getElementById("loginPassword").value;
-
       try {
-        const userRef = doc(db, "users", username);
-        const snap = await getDoc(userRef);
+        const snap = await getDoc(doc(db, "users", username));
         if (!snap.exists() || snap.data().password !== password) {
           authMessage.textContent = "帳號或密碼錯誤。";
           return;
@@ -1531,20 +1419,17 @@
           authMessage.textContent = "此帳號尚未核准或已被停用，請聯繫主要管理者。";
           return;
         }
-
-        const effectiveRole = username === MAIN_ADMIN_USERNAME ? "admin" : "member";
         currentUser = {
           username: userData.username,
           name: userData.name,
           shopName: userData.shopName,
           gmail: userData.gmail,
-          role: effectiveRole
+          role: username === MAIN_ADMIN_USERNAME ? "admin" : "member"
         };
         writeSavedSession(currentUser);
         authMessage.textContent = "";
         enterApp();
       } catch (err) {
-        console.error(err);
         authMessage.textContent = "登入失敗，請稍後再試。";
       }
     };
@@ -1565,25 +1450,15 @@
       appScreen.classList.remove("hidden");
       currentUserLabel.textContent = `${currentUser.name || currentUser.username}（${currentUser.username}）`;
       currentShopLabel.textContent = currentUser.shopName || "";
-
       workspaceId = getUserWorkspaceId(currentUser.username);
       workspaceInput.value = workspaceId;
       customCalWorkspace.value = workspaceId;
-
-      const canManageUsers = isMainAdmin();
-      openRegistrantMgrBtn.classList.toggle("hidden", !canManageUsers);
-
-      if (canManageUsers) {
-        subscribeUsers();
-      } else {
-        if (unsubscribeUsers) { unsubscribeUsers(); unsubscribeUsers = null; }
-        pendingBadge.classList.add("hidden");
-      }
+      openRegistrantMgrBtn.classList.toggle("hidden", !isMainAdmin());
+      if (isMainAdmin()) subscribeUsers();
       loadWorkspace();
       switchPage("calendar");
     }
 
-    // 註冊者管理（僅 mucake）
     function subscribeUsers() {
       if (!isMainAdmin()) return;
       if (unsubscribeUsers) unsubscribeUsers();
@@ -1594,11 +1469,7 @@
     }
 
     async function updateUserStatus(username, status) {
-      if (!isMainAdmin()) {
-        alert("權限不足：僅主要管理者 mucake 可審核帳號。");
-        return;
-      }
-      if (username === MAIN_ADMIN_USERNAME) return;
+      if (!isMainAdmin() || username === MAIN_ADMIN_USERNAME) return;
       await updateDoc(doc(db, "users", username), { status });
     }
 
@@ -1606,15 +1477,11 @@
       if (!isMainAdmin()) return;
       const pending = allUsers.filter(u => u.username !== MAIN_ADMIN_USERNAME && u.status === "pending");
       const others = allUsers.filter(u => u.username !== MAIN_ADMIN_USERNAME && u.status !== "pending");
-
       pendingBadge.textContent = `待審 ${pending.length}`;
       pendingBadge.classList.toggle("hidden", pending.length === 0);
       drawerPendingCount.textContent = pending.length;
 
-      pendingUsersList.innerHTML = pending.length
-        ? ""
-        : `<div class="text-xs text-[#A99D93] bg-[#FAF7F2] rounded-2xl p-4 text-center">目前沒有待審核的註冊申請</div>`;
-
+      pendingUsersList.innerHTML = pending.length ? "" : `<div class="text-xs text-[#A99D93] bg-[#FAF7F2] rounded-2xl p-4 text-center">目前沒有待審核的註冊申請</div>`;
       pending.forEach(u => {
         const card = document.createElement("div");
         card.className = "p-4 rounded-2xl bg-[#FAF7F2] border border-[#EFEAE1] flex flex-col sm:flex-row sm:items-center justify-between gap-3";
@@ -1633,10 +1500,7 @@
         pendingUsersList.appendChild(card);
       });
 
-      approvedUsersList.innerHTML = others.length
-        ? ""
-        : `<div class="text-xs text-[#A99D93] bg-[#FAF7F2] rounded-2xl p-4 text-center">尚無已處理的註冊帳號</div>`;
-
+      approvedUsersList.innerHTML = others.length ? "" : `<div class="text-xs text-[#A99D93] bg-[#FAF7F2] rounded-2xl p-4 text-center">尚無已處理的註冊帳號</div>`;
       others.forEach(u => {
         const statusMap = {
           approved: { text: "已核准", cls: "bg-[#EDF5F0] text-[#5F8570]" },
@@ -1644,7 +1508,6 @@
           disabled: { text: "已停用", cls: "bg-[#EFEAE1] text-[#8C7B6B]" }
         };
         const st = statusMap[u.status] || { text: u.status, cls: "bg-[#EFEAE1] text-[#8C7B6B]" };
-
         const card = document.createElement("div");
         card.className = "p-4 rounded-2xl bg-white border border-[#EFEAE1] flex flex-col sm:flex-row sm:items-center justify-between gap-3";
         card.innerHTML = `
@@ -1658,8 +1521,7 @@
           <div class="flex gap-2 flex-shrink-0">
             ${u.status !== "approved"
               ? `<button data-action="approve" class="px-3 py-1.5 text-xs font-medium rounded-xl bg-[#EDF5F0] text-[#5F8570] hover:bg-[#DFEDE4] transition">核准</button>`
-              : `<button data-action="disable" class="px-3 py-1.5 text-xs font-medium rounded-xl bg-[#F5EFE6] text-[#7D6C5D] hover:bg-[#EAE1D3] transition">停用</button>`
-            }
+              : `<button data-action="disable" class="px-3 py-1.5 text-xs font-medium rounded-xl bg-[#F5EFE6] text-[#7D6C5D] hover:bg-[#EAE1D3] transition">停用</button>`}
             <button data-action="delete" class="px-3 py-1.5 text-xs font-medium rounded-xl bg-[#FDF0F0] text-[#C47E7E] hover:bg-[#F9E2E2] transition">刪除</button>
           </div>
         `;
@@ -1668,8 +1530,7 @@
         if (approveBtn) approveBtn.onclick = () => updateUserStatus(u.username, "approved");
         if (disableBtn) disableBtn.onclick = () => updateUserStatus(u.username, "disabled");
         card.querySelector('[data-action="delete"]').onclick = async () => {
-          if (!isMainAdmin()) return alert("權限不足");
-          if (!confirm(`確定要刪除帳號「${u.username}」嗎？`)) return;
+          if (!isMainAdmin() || !confirm(`確定要刪除帳號「${u.username}」嗎？`)) return;
           await deleteDoc(doc(db, "users", u.username));
         };
         approvedUsersList.appendChild(card);
@@ -1677,10 +1538,7 @@
     }
 
     openRegistrantMgrBtn.onclick = () => {
-      if (!isMainAdmin()) {
-        alert("只有主要管理者 mucake 可以使用註冊者管理。");
-        return;
-      }
+      if (!isMainAdmin()) return;
       drawerBackdrop.classList.add("hidden");
       registrantModal.classList.remove("hidden");
       registrantModal.classList.add("flex");
@@ -1690,7 +1548,6 @@
       registrantModal.classList.remove("flex");
     };
 
-    // 付款狀態切換
     function setPaymentStatus(isPaid) {
       orderPaidInput.value = isPaid ? "true" : "false";
       if (isPaid) {
@@ -1721,14 +1578,9 @@
       workspaceId = getUserWorkspaceId(currentUser.username);
       workspaceInput.value = workspaceId;
       customCalWorkspace.value = workspaceId;
+      if (unsubscribeWorkspace) { unsubscribeWorkspace(); unsubscribeWorkspace = null; }
 
-      if (unsubscribeWorkspace) {
-        unsubscribeWorkspace();
-        unsubscribeWorkspace = null;
-      }
-
-      const docRef = doc(db, "workspaces", workspaceId);
-      unsubscribeWorkspace = onSnapshot(docRef, (snap) => {
+      unsubscribeWorkspace = onSnapshot(doc(db, "workspaces", workspaceId), (snap) => {
         updateSyncStatus("cloud");
         if (snap.exists()) {
           const data = snap.data();
@@ -1736,51 +1588,35 @@
           orders = Array.isArray(data.orders) ? data.orders : [];
           customCalendars = Array.isArray(data.customCalendars) ? data.customCalendars : [];
           holidays = new Set(Array.isArray(data.holidays) ? data.holidays : []);
-          purchaseCategories = Array.isArray(data.purchaseCategories) && data.purchaseCategories.length
-            ? data.purchaseCategories
-            : [...DEFAULT_PURCHASE_CATS];
+          purchaseCategories = Array.isArray(data.purchaseCategories) && data.purchaseCategories.length ? data.purchaseCategories : [...DEFAULT_PURCHASE_CATS];
           purchaseItems = Array.isArray(data.purchaseItems) ? data.purchaseItems : [];
-          if (data.fillingsInitialized) {
-            fillingOptions = Array.isArray(data.fillingOptions) ? data.fillingOptions : [];
-            fillingsInitialized = true;
-          } else {
-            fillingOptions = [];
-            fillingsInitialized = true;
-            saveWorkspace();
-          }
-        } else {
-          tags = [...DEFAULT_TAGS];
-          orders = [];
-          customCalendars = [];
-          holidays = new Set();
-          purchaseCategories = [...DEFAULT_PURCHASE_CATS];
-          purchaseItems = [];
-          fillingOptions = [...DEFAULT_FILLINGS];
+          fillingOptions = data.fillingsInitialized && Array.isArray(data.fillingOptions) ? data.fillingOptions : [];
           fillingsInitialized = true;
-          saveWorkspace();
+        } else {
+          tags = [...DEFAULT_TAGS]; orders = []; customCalendars = []; holidays = new Set();
+          purchaseCategories = [...DEFAULT_PURCHASE_CATS]; purchaseItems = []; fillingOptions = [...DEFAULT_FILLINGS];
+          fillingsInitialized = true; saveWorkspace();
         }
         syncActiveTags();
         renderAll();
-      }, (error) => {
-        console.error("Firestore 同步錯誤：", error);
-        updateSyncStatus("error");
-      });
+      }, () => updateSyncStatus("error"));
     }
 
     async function saveWorkspace() {
       if (!workspaceId) return;
       const payload = {
         ownerUsername: currentUser?.username || "",
-        tags,
-        orders,
-        customCalendars,
+        tags, orders, customCalendars,
         holidays: [...holidays],
-        purchaseCategories,
-        purchaseItems,
-        fillingOptions,
-        fillingsInitialized: true,
+        purchaseCategories, purchaseItems,
+        fillingOptions, fillingsInitialized: true,
         updatedAt: Date.now()
       };
+      const approxBytes = new Blob([JSON.stringify(payload)]).size;
+      if (approxBytes > 980000) {
+        alert("工作區文字資料已接近 Firestore 1MB 上限，請先清理部分舊訂單或自訂行事曆。");
+        return;
+      }
       try {
         await setDoc(doc(db, "workspaces", workspaceId), payload);
       } catch (err) {
@@ -1789,37 +1625,41 @@
       }
     }
 
-    async function toggleHoliday(dateStr) {
-      if (holidays.has(dateStr)) {
-        holidays.delete(dateStr);
-      } else {
-        holidays.add(dateStr);
+    // 同步單筆訂單備份到 Google 試算表
+    async function syncOrderToSheet(order) {
+      try {
+        await fetch(GAS_API_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "saveOrder",
+            order: {
+              ...order,
+              ownerUsername: currentUser?.username || ""
+            }
+          })
+        });
+      } catch (err) {
+        console.warn("備份訂單到試算表失敗（不影響 Firestore 同步）：", err);
       }
+    }
+
+    async function toggleHoliday(dateStr) {
+      if (holidays.has(dateStr)) holidays.delete(dateStr);
+      else holidays.add(dateStr);
       renderAll();
       await saveWorkspace();
     }
 
     function syncActiveTags() {
       const validIds = new Set(tags.map(t => t.id));
-      for (const id of [...activeTagIds]) {
-        if (!validIds.has(id)) activeTagIds.delete(id);
-      }
-      if (activeTagIds.size === 0) {
-        tags.forEach(t => activeTagIds.add(t.id));
-      }
+      for (const id of [...activeTagIds]) { if (!validIds.has(id)) activeTagIds.delete(id); }
+      if (activeTagIds.size === 0) tags.forEach(t => activeTagIds.add(t.id));
     }
 
     function renderAll() {
-      renderTags();
-      renderTagOptions();
-      renderCalendar();
-      renderCustomCalendarList();
-      renderUnpaidList();
-      renderPurchaseSystem();
-      renderFillingChips();
-      if (!dayListModal.classList.contains("hidden") && selectedDayStr) {
-        renderDayList(selectedDayStr);
-      }
+      renderTags(); renderTagOptions(); renderCalendar(); renderCustomCalendarList();
+      renderUnpaidList(); renderPurchaseSystem(); renderFillingChips();
+      if (!dayListModal.classList.contains("hidden") && selectedDayStr) renderDayList(selectedDayStr);
     }
 
     function renderTags() {
@@ -1828,27 +1668,16 @@
         const isActive = activeTagIds.has(tag.id);
         const li = document.createElement("li");
         li.className = "flex items-center justify-between group bg-[#FAF7F2] rounded-2xl px-3 py-2 border border-[#EFEAE1]";
-
         const btn = document.createElement("button");
-        btn.className = `flex-1 flex items-center gap-2.5 text-sm transition text-left ${
-          isActive ? "font-bold text-[#574C45]" : "text-[#B5AAA0] opacity-65 hover:opacity-100"
-        }`;
-        btn.innerHTML = `
-          <span class="w-3.5 h-3.5 rounded-full flex-shrink-0" style="background-color: ${tag.color}"></span>
-          <span class="truncate">${tag.name}</span>
-        `;
+        btn.className = `flex-1 flex items-center gap-2.5 text-sm transition text-left ${isActive ? "font-bold text-[#574C45]" : "text-[#B5AAA0] opacity-65 hover:opacity-100"}`;
+        btn.innerHTML = `<span class="w-3.5 h-3.5 rounded-full flex-shrink-0" style="background-color: ${tag.color}"></span><span class="truncate">${tag.name}</span>`;
         btn.onclick = () => {
-          if (activeTagIds.has(tag.id)) {
-            if (activeTagIds.size > 1) activeTagIds.delete(tag.id);
-          } else {
-            activeTagIds.add(tag.id);
-          }
+          if (activeTagIds.has(tag.id)) { if (activeTagIds.size > 1) activeTagIds.delete(tag.id); }
+          else activeTagIds.add(tag.id);
           renderAll();
         };
-
         const delBtn = document.createElement("button");
         delBtn.textContent = "×";
-        delBtn.title = "刪除標籤";
         delBtn.className = "text-[#C7BDB2] hover:text-[#C97B7B] px-1.5 text-lg leading-none transition";
         delBtn.onclick = () => {
           if (tags.length <= 1) return alert("至少需要保留一個標籤");
@@ -1857,53 +1686,33 @@
           activeTagIds.delete(tag.id);
           saveWorkspace();
         };
-
-        li.appendChild(btn);
-        li.appendChild(delBtn);
-        tagList.appendChild(li);
+        li.appendChild(btn); li.appendChild(delBtn); tagList.appendChild(li);
       });
     }
 
     function renderTagOptions() {
-      orderTagSelect.innerHTML = tags
-        .map(t => `<option value="${t.id}">${t.name}</option>`)
-        .join("");
+      orderTagSelect.innerHTML = tags.map(t => `<option value="${t.id}">${t.name}</option>`).join("");
     }
 
     function renderUnpaidList() {
-      const unpaidOrders = orders
-        .filter(o => !o.isPaid)
+      const unpaidOrders = orders.filter(o => !o.isPaid)
         .sort((a, b) => (a.date || "").localeCompare(b.date || "") || (a.time || "").localeCompare(b.time || ""));
-
-      const totalAmount = unpaidOrders.reduce((sum, o) => {
-        const n = Number(o.amount);
-        return sum + (isNaN(n) ? 0 : n);
-      }, 0);
-
+      const totalAmount = unpaidOrders.reduce((sum, o) => sum + (isNaN(Number(o.amount)) ? 0 : Number(o.amount)), 0);
       unpaidCountBadge.textContent = `${unpaidOrders.length} 筆`;
       unpaidSummaryText.textContent = unpaidOrders.length
         ? `共 ${unpaidOrders.length} 筆未付款 · 合計 ${formatCurrency(totalAmount) || "$0"}（點選展開／收合）`
         : "目前沒有未付款的訂單";
-
       unpaidListContainer.innerHTML = "";
-      if (unpaidOrders.length === 0) {
-        unpaidListContainer.innerHTML = `
-          <div class="text-xs text-[#A99D93] bg-[#FAF7F2] rounded-2xl p-5 text-center">
-            🎉 目前所有訂單都已付款完成！
-          </div>
-        `;
+      if (!unpaidOrders.length) {
+        unpaidListContainer.innerHTML = `<div class="text-xs text-[#A99D93] bg-[#FAF7F2] rounded-2xl p-5 text-center">🎉 目前所有訂單都已付款完成！</div>`;
         return;
       }
-
       unpaidOrders.forEach(order => {
         const tag = tags.find(t => t.id === order.tagId) || { name: "未分類", color: "#C5BEB5" };
-        const amountText = formatCurrency(order.amount) || "未填金額";
-
         const card = document.createElement("button");
         card.type = "button";
         card.className = "w-full text-left p-3.5 rounded-2xl bg-[#FAF7F2] hover:bg-[#F5EFE6] border border-[#EFEAE1] transition flex items-center justify-between gap-3";
         card.onclick = () => openOrderViewModal(order);
-
         card.innerHTML = `
           <div class="min-w-0 flex-1 space-y-1">
             <div class="flex items-center flex-wrap gap-1.5">
@@ -1914,7 +1723,7 @@
             <div class="text-sm font-bold text-[#574C45] truncate">${order.title}</div>
           </div>
           <div class="text-right flex-shrink-0">
-            <div class="text-sm font-bold text-[#C47E7E]">${amountText}</div>
+            <div class="text-sm font-bold text-[#C47E7E]">${formatCurrency(order.amount) || "未填金額"}</div>
             <div class="text-[10px] text-[#9E9288]">點擊查看 / 編輯 ›</div>
           </div>
         `;
@@ -1922,85 +1731,73 @@
       });
     }
 
-    // 自訂行事曆：即時預覽
     function renderCustomCalendarPreview() {
       document.getElementById("previewCalTitle").textContent = customCalTitle.value.trim() || "行事曆名稱預覽";
       document.getElementById("previewCalDate").textContent = customCalDate.value || "—";
       document.getElementById("previewCalWorkspace").textContent = workspaceId || "—";
       document.getElementById("previewCalDesc").textContent = customCalDesc.value.trim() || "文字說明會顯示在這裡...";
-
       const grid = document.getElementById("previewCalPhotosGrid");
       grid.innerHTML = "";
       customCalDraftPhotos.forEach((src, idx) => {
         const wrap = document.createElement("div");
         wrap.className = "relative aspect-square rounded-xl overflow-hidden border border-[#EFEAE1] bg-white";
         const img = document.createElement("img");
-        img.src = src;
-        img.className = "w-full h-full object-cover cursor-zoom-in";
+        img.src = src; img.className = "w-full h-full object-cover cursor-zoom-in";
         img.onclick = () => openLightbox(src);
         const rm = document.createElement("button");
-        rm.type = "button";
-        rm.textContent = "×";
+        rm.type = "button"; rm.textContent = "×";
         rm.className = "absolute top-1 right-1 w-5 h-5 rounded-full bg-[#574C45]/75 text-white text-xs leading-none";
-        rm.onclick = (e) => {
-          e.stopPropagation();
-          customCalDraftPhotos.splice(idx, 1);
-          renderCustomCalendarPreview();
-        };
-        wrap.appendChild(img);
-        wrap.appendChild(rm);
-        grid.appendChild(wrap);
+        rm.onclick = (e) => { e.stopPropagation(); customCalDraftPhotos.splice(idx, 1); renderCustomCalendarPreview(); };
+        wrap.appendChild(img); wrap.appendChild(rm); grid.appendChild(wrap);
       });
     }
 
-    [customCalTitle, customCalDate, customCalDesc].forEach(el => {
-      el.addEventListener("input", renderCustomCalendarPreview);
-    });
+    [customCalTitle, customCalDate, customCalDesc].forEach(el => el.addEventListener("input", renderCustomCalendarPreview));
 
     customCalPhotosInput.onchange = async (e) => {
       const files = Array.from(e.target.files || []);
       if (!files.length) return;
-      customCalUploadStatus.textContent = `處理 ${files.length} 張照片中...`;
-      for (const file of files) {
+      isUploadingPhotos = true;
+      customCalUploadStatus.textContent = `正在上傳 0 / ${files.length} 張至 Google Drive...`;
+      let successCount = 0;
+
+      for (let i = 0; i < files.length; i++) {
         try {
-          customCalDraftPhotos.push(await compressImageFile(file));
+          const url = await uploadCompressedPhoto(files[i], "calendars");
+          customCalDraftPhotos.push(url);
+          successCount++;
+          customCalUploadStatus.textContent = `正在上傳 ${i + 1} / ${files.length} 張至 Google Drive...`;
         } catch (err) {
-          console.error(err);
+          console.error("自訂行事曆照片上傳失敗:", err);
         }
       }
-      customCalUploadStatus.textContent = `已加入 ${files.length} 張照片`;
+      isUploadingPhotos = false;
+      customCalUploadStatus.textContent = successCount
+        ? `已上傳 ${successCount} 張照片至 Google Drive`
+        : "上傳失敗，請確認 Apps Script 部署權限為「所有人」";
       customCalPhotosInput.value = "";
       renderCustomCalendarPreview();
     };
 
     function resetCustomCalForm() {
-      customCalForm.reset();
-      customCalId.value = "";
-      customCalWorkspace.value = workspaceId;
-      customCalDraftPhotos = [];
-      customCalUploadStatus.textContent = "";
-      customCalFormTitle.textContent = "新增行事曆";
-      resetCustomCalBtn.classList.add("hidden");
+      customCalForm.reset(); customCalId.value = ""; customCalWorkspace.value = workspaceId;
+      customCalDraftPhotos = []; customCalUploadStatus.textContent = "";
+      customCalFormTitle.textContent = "新增行事曆"; resetCustomCalBtn.classList.add("hidden");
       renderCustomCalendarPreview();
     }
     resetCustomCalBtn.onclick = resetCustomCalForm;
 
     customCalForm.onsubmit = async (e) => {
       e.preventDefault();
+      if (isUploadingPhotos) return alert("照片仍在背景上傳中，請稍候再儲存。");
       const id = customCalId.value;
       const item = {
-        id: id || `cal_${Date.now()}`,
-        title: customCalTitle.value.trim(),
-        date: customCalDate.value,
-        workspace: workspaceId,
-        description: customCalDesc.value.trim(),
-        photos: [...customCalDraftPhotos]
+        id: id || `cal_${Date.now()}`, title: customCalTitle.value.trim(),
+        date: customCalDate.value, workspace: workspaceId,
+        description: customCalDesc.value.trim(), photos: [...customCalDraftPhotos]
       };
-      if (id) {
-        customCalendars = customCalendars.map(c => c.id === id ? item : c);
-      } else {
-        customCalendars.push(item);
-      }
+      if (id) customCalendars = customCalendars.map(c => c.id === id ? item : c);
+      else customCalendars.push(item);
       await saveWorkspace();
       resetCustomCalForm();
     };
@@ -2014,16 +1811,10 @@
       customCalendars.forEach(cal => {
         const card = document.createElement("div");
         card.className = "rounded-2xl bg-[#FAF7F2] border border-[#EFEAE1] p-4 flex flex-col gap-3";
-        const photosHtml = (cal.photos || []).map(src =>
-          `<img src="${src}" class="w-16 h-16 rounded-xl object-cover border border-[#EFEAE1] cursor-zoom-in" />`
-        ).join("");
-
+        const photosHtml = (cal.photos || []).map(src => `<img src="${src}" class="w-16 h-16 rounded-xl object-cover border border-[#EFEAE1] cursor-zoom-in" />`).join("");
         card.innerHTML = `
           <div class="flex items-start justify-between gap-2">
-            <div>
-              <div class="font-bold text-sm text-[#574C45]">${cal.title}</div>
-              <div class="text-[11px] text-[#9E9288]">${cal.date} · 帳號專屬</div>
-            </div>
+            <div><div class="font-bold text-sm text-[#574C45]">${cal.title}</div><div class="text-[11px] text-[#9E9288]">${cal.date} · 帳號專屬</div></div>
             <div class="flex gap-1.5 flex-shrink-0">
               <button data-action="edit" class="px-2.5 py-1 text-xs rounded-xl bg-white border border-[#E9E2D7] text-[#574C45] font-medium">編輯預覽</button>
               <button data-action="del" class="px-2.5 py-1 text-xs rounded-xl bg-[#FDF0F0] text-[#C47E7E] font-medium">刪除</button>
@@ -2032,21 +1823,13 @@
           ${cal.description ? `<p class="text-xs text-[#6E5F53] whitespace-pre-wrap">${cal.description}</p>` : ""}
           ${photosHtml ? `<div class="flex flex-wrap gap-2">${photosHtml}</div>` : ""}
         `;
-
-        card.querySelectorAll("img").forEach((img, i) => {
-          img.onclick = () => openLightbox(cal.photos[i]);
-        });
+        card.querySelectorAll("img").forEach((img, i) => { img.onclick = () => openLightbox(cal.photos[i]); });
         card.querySelector('[data-action="edit"]').onclick = () => {
-          customCalId.value = cal.id;
-          customCalTitle.value = cal.title;
-          customCalDate.value = cal.date;
-          customCalWorkspace.value = workspaceId;
-          customCalDesc.value = cal.description || "";
+          customCalId.value = cal.id; customCalTitle.value = cal.title; customCalDate.value = cal.date;
+          customCalWorkspace.value = workspaceId; customCalDesc.value = cal.description || "";
           customCalDraftPhotos = Array.isArray(cal.photos) ? [...cal.photos] : [];
-          customCalFormTitle.textContent = "編輯行事曆（即時預覽中）";
-          resetCustomCalBtn.classList.remove("hidden");
-          renderCustomCalendarPreview();
-          customCalForm.scrollIntoView({ behavior: "smooth" });
+          customCalFormTitle.textContent = "編輯行事曆（即時預覽中）"; resetCustomCalBtn.classList.remove("hidden");
+          renderCustomCalendarPreview(); customCalForm.scrollIntoView({ behavior: "smooth" });
         };
         card.querySelector('[data-action="del"]').onclick = async () => {
           if (!confirm(`確定要刪除「${cal.title}」嗎？`)) return;
@@ -2057,29 +1840,21 @@
       });
     }
 
-    function formatDate(y, m, d) {
-      return `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-    }
-
+    function formatDate(y, m, d) { return `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`; }
     function formatDisplayDate(dateStr) {
       const [y, m, d] = dateStr.split("-").map(Number);
-      const weekNames = ["日", "一", "二", "三", "四", "五", "六"];
       const w = new Date(y, m - 1, d).getDay();
-      return `${y} 年 ${m} 月 ${d} 日（${weekNames[w]}）`;
+      return `${y} 年 ${m} 月 ${d} 日（${["日","一","二","三","四","五","六"][w]}）`;
     }
-
     function formatCurrency(val) {
       if (val === undefined || val === null || val === "") return "";
       const num = Number(val);
-      if (isNaN(num)) return "";
-      return `$${num.toLocaleString("zh-TW")}`;
+      return isNaN(num) ? "" : `$${num.toLocaleString("zh-TW")}`;
     }
 
     function renderCalendar() {
-      const year = currentDate.getFullYear();
-      const month = currentDate.getMonth();
+      const year = currentDate.getFullYear(), month = currentDate.getMonth();
       monthTitle.textContent = `${year} 年 ${month + 1} 月`;
-
       const firstDay = new Date(year, month, 1).getDay();
       const daysInMonth = new Date(year, month + 1, 0).getDate();
       const prevMonthDays = new Date(year, month, 0).getDate();
@@ -2089,342 +1864,178 @@
       const totalCells = Math.ceil((firstDay + daysInMonth) / 7) * 7;
 
       for (let i = 0; i < totalCells; i++) {
-        let cellYear = year;
-        let cellMonth = month;
-        let dayNum;
-        let isCurrentMonth = true;
-
-        if (i < firstDay) {
-          isCurrentMonth = false;
-          dayNum = prevMonthDays - firstDay + i + 1;
-          cellMonth = month - 1;
-          if (cellMonth < 0) { cellMonth = 11; cellYear--; }
-        } else if (i >= firstDay + daysInMonth) {
-          isCurrentMonth = false;
-          dayNum = i - (firstDay + daysInMonth) + 1;
-          cellMonth = month + 1;
-          if (cellMonth > 11) { cellMonth = 0; cellYear++; }
-        } else {
-          dayNum = i - firstDay + 1;
-        }
+        let cellYear = year, cellMonth = month, dayNum, isCurrentMonth = true;
+        if (i < firstDay) { isCurrentMonth = false; dayNum = prevMonthDays - firstDay + i + 1; cellMonth--; if (cellMonth < 0) { cellMonth = 11; cellYear--; } }
+        else if (i >= firstDay + daysInMonth) { isCurrentMonth = false; dayNum = i - (firstDay + daysInMonth) + 1; cellMonth++; if (cellMonth > 11) { cellMonth = 0; cellYear++; } }
+        else { dayNum = i - firstDay + 1; }
 
         const dateStr = formatDate(cellYear, cellMonth, dayNum);
-        const isToday = dateStr === todayStr;
-        const isHoliday = holidays.has(dateStr);
-
+        const isToday = dateStr === todayStr, isHoliday = holidays.has(dateStr);
         const cell = document.createElement("div");
         cell.className = `calendar-cell p-1.5 md:p-2 flex flex-col gap-1 cursor-pointer transition ${
-          isHoliday
-            ? "bg-[#FDF6F4] hover:bg-[#FAEDE9]"
-            : isCurrentMonth
-              ? "bg-white hover:bg-[#FAF7F2]"
-              : "bg-[#FAF8F5] text-[#C7BDB2] hover:bg-[#FAF7F2]"
+          isHoliday ? "bg-[#FDF6F4] hover:bg-[#FAEDE9]" : isCurrentMonth ? "bg-white hover:bg-[#FAF7F2]" : "bg-[#FAF8F5] text-[#C7BDB2] hover:bg-[#FAF7F2]"
         }`;
         cell.onclick = () => openDayListModal(dateStr);
 
         const dayHeader = document.createElement("div");
         dayHeader.className = "flex items-center justify-between gap-1 mb-0.5";
-
         const leftGroup = document.createElement("div");
         leftGroup.className = "flex items-center gap-1 min-w-0";
-
         const dayLabel = document.createElement("div");
         dayLabel.className = `text-xs font-medium w-6 h-6 flex items-center justify-center rounded-full flex-shrink-0 ${
           isToday ? "bg-[#C8B29D] text-white" : isHoliday ? "text-[#C47E7E] font-bold" : ""
         }`;
         dayLabel.textContent = dayNum;
         leftGroup.appendChild(dayLabel);
-
         if (isHoliday) {
-          const holidayBadge = document.createElement("span");
-          holidayBadge.className = "text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-[#DF9F9F] text-white shadow-2xs flex-shrink-0";
-          holidayBadge.textContent = "🛌 公休";
-          leftGroup.appendChild(holidayBadge);
+          const hb = document.createElement("span");
+          hb.className = "text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-[#DF9F9F] text-white shadow-2xs flex-shrink-0";
+          hb.textContent = "🛌 公休";
+          leftGroup.appendChild(hb);
         }
-
         dayHeader.appendChild(leftGroup);
 
-        const dayOrders = orders
-          .filter(o => o.date === dateStr && activeTagIds.has(o.tagId))
-          .sort((a, b) => (a.time || "").localeCompare(b.time || ""));
-
+        const dayOrders = orders.filter(o => o.date === dateStr && activeTagIds.has(o.tagId)).sort((a, b) => (a.time || "").localeCompare(b.time || ""));
         if (dayOrders.length > 0) {
-          const countBadge = document.createElement("span");
-          countBadge.className = "hidden md:inline-block text-[10px] text-[#B0A397] bg-[#F5EFE6] px-1.5 py-0.5 rounded-full flex-shrink-0";
-          countBadge.textContent = `${dayOrders.length}筆`;
-          dayHeader.appendChild(countBadge);
+          const cb = document.createElement("span");
+          cb.className = "hidden md:inline-block text-[10px] text-[#B0A397] bg-[#F5EFE6] px-1.5 py-0.5 rounded-full flex-shrink-0";
+          cb.textContent = `${dayOrders.length}筆`;
+          dayHeader.appendChild(cb);
         }
-
         cell.appendChild(dayHeader);
 
         if (dayOrders.length > 0) {
           const { sizeCounts, fillingCounts } = computeDayStats(dayOrders);
-          const sizeEntries = Object.entries(sizeCounts);
-          const fillingEntries = Object.entries(fillingCounts);
-
-          if (sizeEntries.length > 0 || fillingEntries.length > 0) {
-            const summaryBox = document.createElement("div");
-            summaryBox.className = "rounded-lg bg-[#FAF7F2] border border-[#EFEAE1] px-1.5 py-1 text-[10px] leading-tight space-y-0.5";
-            if (sizeEntries.length > 0) {
-              summaryBox.innerHTML += `<div class="text-[#7D6C5D] truncate">📏 ${sizeEntries.map(([k, v]) => `${k}×${v}`).join(" ")}</div>`;
-            }
-            if (fillingEntries.length > 0) {
-              summaryBox.innerHTML += `<div class="text-[#5F8570] truncate">🍰 ${fillingEntries.map(([k, v]) => `${k}×${v}`).join(" ")}</div>`;
-            }
-            cell.appendChild(summaryBox);
+          const se = Object.entries(sizeCounts), fe = Object.entries(fillingCounts);
+          if (se.length || fe.length) {
+            const box = document.createElement("div");
+            box.className = "rounded-lg bg-[#FAF7F2] border border-[#EFEAE1] px-1.5 py-1 text-[10px] leading-tight space-y-0.5";
+            if (se.length) box.innerHTML += `<div class="text-[#7D6C5D] truncate">📏 ${se.map(([k, v]) => `${k}×${v}`).join(" ")}</div>`;
+            if (fe.length) box.innerHTML += `<div class="text-[#5F8570] truncate">🍰 ${fe.map(([k, v]) => `${k}×${v}`).join(" ")}</div>`;
+            cell.appendChild(box);
           }
         }
 
-        const maxShow = 2;
-        dayOrders.slice(0, maxShow).forEach(order => {
+        dayOrders.slice(0, 2).forEach(order => {
           const tag = tags.find(t => t.id === order.tagId) || { color: "#C5BEB5" };
           const pill = document.createElement("div");
           pill.className = "event-pill w-full text-left text-[11px] font-medium text-white px-2 py-0.5 rounded-lg";
           pill.style.backgroundColor = tag.color;
-          const sizePrefix = order.size ? `[${formatSizeLabel(order.size)}] ` : "";
-          const payMark = order.isPaid ? "✓ " : "";
-          pill.textContent = `${payMark}${sizePrefix}${order.time ? order.time + " " : ""}${order.title}`;
+          pill.textContent = `${order.isPaid ? "✓ " : ""}${order.size ? `[${formatSizeLabel(order.size)}] ` : ""}${order.time ? order.time + " " : ""}${order.title}`;
           cell.appendChild(pill);
         });
-
-        if (dayOrders.length > maxShow) {
+        if (dayOrders.length > 2) {
           const more = document.createElement("div");
           more.className = "text-[10px] text-[#A89A8E] pl-1 font-medium";
-          more.textContent = `+ 還有 ${dayOrders.length - maxShow} 筆...`;
+          more.textContent = `+ 還有 ${dayOrders.length - 2} 筆...`;
           cell.appendChild(more);
         }
-
         calendarGrid.appendChild(cell);
       }
     }
 
     function openDayListModal(dateStr) {
-      selectedDayStr = dateStr;
-      renderDayList(dateStr);
-      dayListModal.classList.remove("hidden");
-      dayListModal.classList.add("flex");
+      selectedDayStr = dateStr; renderDayList(dateStr);
+      dayListModal.classList.remove("hidden"); dayListModal.classList.add("flex");
     }
-
-    function closeDayListModal() {
-      dayListModal.classList.add("hidden");
-      dayListModal.classList.remove("flex");
-    }
+    function closeDayListModal() { dayListModal.classList.add("hidden"); dayListModal.classList.remove("flex"); }
 
     function renderDayList(dateStr) {
       const isHoliday = holidays.has(dateStr);
       dayListTitle.innerHTML = `
         <div class="flex items-center flex-wrap gap-2">
           <span>${formatDisplayDate(dateStr)}</span>
-          <button type="button" id="modalToggleHolidayBtn"
-            class="text-xs font-bold px-2.5 py-0.5 rounded-full transition ${
-              isHoliday
-                ? "bg-[#DF9F9F] text-white hover:bg-[#CF8B8B]"
-                : "bg-[#F5EFE6] text-[#8C7B6B] hover:bg-[#EAE1D3]"
-            }">
-            ${isHoliday ? "🛌 公休日（點擊取消）" : "＋ 設為公休日"}
-          </button>
-        </div>
-      `;
+          <button type="button" id="modalToggleHolidayBtn" class="text-xs font-bold px-2.5 py-0.5 rounded-full transition ${
+            isHoliday ? "bg-[#DF9F9F] text-white hover:bg-[#CF8B8B]" : "bg-[#F5EFE6] text-[#8C7B6B] hover:bg-[#EAE1D3]"
+          }">${isHoliday ? "🛌 公休日（點擊取消）" : "＋ 設為公休日"}</button>
+        </div>`;
       document.getElementById("modalToggleHolidayBtn").onclick = () => toggleHoliday(dateStr);
 
-      const dayOrders = orders
-        .filter(o => o.date === dateStr)
-        .sort((a, b) => (a.time || "").localeCompare(b.time || ""));
-
-      dayListSubtitle.textContent = dayOrders.length
-        ? `共有 ${dayOrders.length} 筆訂單，點擊卡片查看內容`
-        : isHoliday
-          ? "這天已設為公休日，也可視需要新增訂單"
-          : "這天還沒有安排訂單喔";
+      const dayOrders = orders.filter(o => o.date === dateStr).sort((a, b) => (a.time || "").localeCompare(b.time || ""));
+      dayListSubtitle.textContent = dayOrders.length ? `共有 ${dayOrders.length} 筆訂單，點擊卡片查看內容` : (isHoliday ? "這天已設為公休日" : "這天還沒有安排訂單喔");
 
       const { sizeCounts, fillingCounts } = computeDayStats(dayOrders);
-      const sizeEntries = Object.entries(sizeCounts);
-      const fillingEntries = Object.entries(fillingCounts);
-
-      if (dayOrders.length === 0) {
-        dayStatsSummary.innerHTML = `<div class="text-xs text-[#A99D93]">本日尚無備料統計</div>`;
-      } else {
-        dayStatsSummary.innerHTML = `
-          <div class="text-[11px] font-bold text-[#574C45]">📋 本日備料統計</div>
-          <div class="flex flex-wrap gap-1.5 text-xs">
-            ${sizeEntries.length
-              ? sizeEntries.map(([k, v]) => `<span class="px-2.5 py-0.5 rounded-full bg-white border border-[#E9E2D7] text-[#7D6C5D] font-bold">📏 ${k} × ${v}</span>`).join("")
-              : `<span class="text-[11px] text-[#A99D93]">未填尺寸</span>`
-            }
-          </div>
-          <div class="flex flex-wrap gap-1.5 text-xs">
-            ${fillingEntries.length
-              ? fillingEntries.map(([k, v]) => `<span class="px-2.5 py-0.5 rounded-full bg-[#EDF5F0] text-[#5F8570] font-bold">🍰 ${k} × ${v}</span>`).join("")
-              : `<span class="text-[11px] text-[#A99D93]">未填內餡</span>`
-            }
-          </div>
-        `;
-      }
+      const se = Object.entries(sizeCounts), fe = Object.entries(fillingCounts);
+      dayStatsSummary.innerHTML = !dayOrders.length
+        ? `<div class="text-xs text-[#A99D93]">本日尚無備料統計</div>`
+        : `<div class="text-[11px] font-bold text-[#574C45]">📋 本日備料統計</div>
+           <div class="flex flex-wrap gap-1.5 text-xs">${se.length ? se.map(([k,v]) => `<span class="px-2.5 py-0.5 rounded-full bg-white border border-[#E9E2D7] text-[#7D6C5D] font-bold">📏 ${k} × ${v}</span>`).join("") : `<span class="text-[11px] text-[#A99D93]">未填尺寸</span>`}</div>
+           <div class="flex flex-wrap gap-1.5 text-xs">${fe.length ? fe.map(([k,v]) => `<span class="px-2.5 py-0.5 rounded-full bg-[#EDF5F0] text-[#5F8570] font-bold">🍰 ${k} × ${v}</span>`).join("") : `<span class="text-[11px] text-[#A99D93]">未填內餡</span>`}</div>`;
 
       dayListContainer.innerHTML = "";
-
-      if (dayOrders.length === 0) {
-        dayListContainer.innerHTML = `
-          <div class="py-10 text-center text-[#B5AAA0] text-sm">
-            <div class="text-3xl mb-2">${isHoliday ? "🛌" : "☕"}</div>
-            ${isHoliday ? "今天是公休日，好好休息吧" : "點擊下方按鈕新增第一筆訂單吧"}
-          </div>
-        `;
+      if (!dayOrders.length) {
+        dayListContainer.innerHTML = `<div class="py-10 text-center text-[#B5AAA0] text-sm"><div class="text-3xl mb-2">${isHoliday ? "🛌" : "☕"}</div>${isHoliday ? "今天是公休日，好好休息吧" : "點擊下方按鈕新增第一筆訂單吧"}</div>`;
         return;
       }
-
       dayOrders.forEach(order => {
         const tag = tags.find(t => t.id === order.tagId) || { name: "未分類", color: "#C5BEB5" };
         const card = document.createElement("button");
         card.type = "button";
         card.className = "w-full text-left bg-white hover:bg-[#FAF7F2] border border-[#EFEAE1] rounded-2xl p-4 transition flex items-start gap-3 soft-shadow";
-        card.onclick = () => {
-          closeDayListModal();
-          openOrderViewModal(order);
-        };
-
+        card.onclick = () => { closeDayListModal(); openOrderViewModal(order); };
         const photoCount = Array.isArray(order.photos) ? order.photos.length : 0;
-        const thumbHtml = photoCount > 0
-          ? `<img src="${order.photos[0]}" class="w-12 h-12 rounded-xl object-cover flex-shrink-0 border border-[#EFEAE1]" />`
-          : `<div class="w-12 h-12 rounded-xl flex-shrink-0 flex items-center justify-center text-lg bg-[#FAF7F2] border border-[#EFEAE1]">📝</div>`;
-
-        const payBadgeHtml = order.isPaid
-          ? `<span class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-[#EDF5F0] text-[#5F8570]">已付款</span>`
-          : `<span class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-[#FDF0F0] text-[#C47E7E]">未付款</span>`;
-
-        const sizeBadgeHtml = order.size
-          ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#F5EFE6] text-[#7D6C5D]">${formatSizeLabel(order.size)}</span>`
-          : "";
-
-        const fillings = Array.isArray(order.fillings) ? order.fillings : [];
-        const fillingsHtml = fillings.length
-          ? `<div class="flex flex-wrap gap-1 mt-1">${fillings.map(f => `<span class="text-[10px] px-1.5 py-0.5 rounded-md bg-[#EDF5F0] text-[#5F8570]">🍰 ${f}</span>`).join("")}</div>`
-          : "";
-
-        const amountText = formatCurrency(order.amount);
-
         card.innerHTML = `
-          ${thumbHtml}
+          ${photoCount > 0 ? `<img src="${order.photos[0]}" class="w-12 h-12 rounded-xl object-cover flex-shrink-0 border border-[#EFEAE1]" />` : `<div class="w-12 h-12 rounded-xl flex-shrink-0 flex items-center justify-center text-lg bg-[#FAF7F2] border border-[#EFEAE1]">📝</div>`}
           <div class="flex-1 min-w-0">
             <div class="flex items-center flex-wrap gap-1.5 mb-1">
               <span class="text-[10px] font-medium text-white px-2 py-0.5 rounded-full" style="background-color: ${tag.color}">${tag.name}</span>
-              ${sizeBadgeHtml}
-              ${payBadgeHtml}
+              ${order.size ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#F5EFE6] text-[#7D6C5D]">${formatSizeLabel(order.size)}</span>` : ""}
+              ${order.isPaid ? `<span class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-[#EDF5F0] text-[#5F8570]">已付款</span>` : `<span class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-[#FDF0F0] text-[#C47E7E]">未付款</span>`}
               ${order.time ? `<span class="text-xs text-[#9E9288]">${order.time}</span>` : ""}
               ${photoCount > 0 ? `<span class="text-[11px] text-[#A89A8E]">📷 ${photoCount}</span>` : ""}
             </div>
             <div class="flex items-center justify-between gap-2">
               <div class="text-sm font-bold text-[#574C45] truncate">${order.title}</div>
-              ${amountText ? `<span class="text-xs font-bold text-[#8C7B6B] flex-shrink-0">${amountText}</span>` : ""}
+              ${formatCurrency(order.amount) ? `<span class="text-xs font-bold text-[#8C7B6B] flex-shrink-0">${formatCurrency(order.amount)}</span>` : ""}
             </div>
-            ${fillingsHtml}
+            ${Array.isArray(order.fillings) && order.fillings.length ? `<div class="flex flex-wrap gap-1 mt-1">${order.fillings.map(f => `<span class="text-[10px] px-1.5 py-0.5 rounded-md bg-[#EDF5F0] text-[#5F8570]">🍰 ${f}</span>`).join("")}</div>` : ""}
             ${order.note ? `<p class="text-xs text-[#9E9288] truncate mt-0.5">${order.note}</p>` : ""}
           </div>
-          <span class="text-[#C7BDB2] text-lg self-center">›</span>
-        `;
+          <span class="text-[#C7BDB2] text-lg self-center">›</span>`;
         dayListContainer.appendChild(card);
       });
     }
 
     function openOrderViewModal(order) {
-      currentViewingOrder = order;
-      selectedDayStr = order.date;
+      currentViewingOrder = order; selectedDayStr = order.date;
       const tag = tags.find(t => t.id === order.tagId) || { name: "未分類", color: "#C5BEB5" };
-      const payBadgeHtml = order.isPaid
-        ? `<span class="text-xs font-medium px-2.5 py-1 rounded-full bg-[#EDF5F0] text-[#5F8570]">✓ 已付款</span>`
-        : `<span class="text-xs font-medium px-2.5 py-1 rounded-full bg-[#FDF0F0] text-[#C47E7E]">未付款</span>`;
-      const amountText = formatCurrency(order.amount) || "未填寫";
-      const sizeText = order.size ? formatSizeLabel(order.size) : "未指定";
-      const fillings = Array.isArray(order.fillings) ? order.fillings : [];
       const photos = Array.isArray(order.photos) ? order.photos : [];
+      const fillings = Array.isArray(order.fillings) ? order.fillings : [];
       const safeNote = (order.note || "").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-
       orderViewContent.innerHTML = `
         <div class="space-y-3">
           <div class="flex items-center flex-wrap gap-2">
             <span class="text-xs font-medium text-white px-2.5 py-1 rounded-full" style="background-color: ${tag.color}">${tag.name}</span>
-            ${payBadgeHtml}
+            ${order.isPaid ? `<span class="text-xs font-medium px-2.5 py-1 rounded-full bg-[#EDF5F0] text-[#5F8570]">✓ 已付款</span>` : `<span class="text-xs font-medium px-2.5 py-1 rounded-full bg-[#FDF0F0] text-[#C47E7E]">未付款</span>`}
           </div>
           <h4 class="text-xl font-bold text-[#574C45] leading-snug">${order.title}</h4>
         </div>
-
         <div class="grid grid-cols-2 gap-3 p-4 rounded-2xl bg-[#FAF7F2] border border-[#EFEAE1]">
-          <div>
-            <div class="text-[11px] text-[#9E9288] mb-0.5">日期</div>
-            <div class="text-sm font-medium text-[#574C45]">${formatDisplayDate(order.date)}</div>
-          </div>
-          <div>
-            <div class="text-[11px] text-[#9E9288] mb-0.5">時間</div>
-            <div class="text-sm font-medium text-[#574C45]">${order.time || "未指定"}</div>
-          </div>
-          <div>
-            <div class="text-[11px] text-[#9E9288] mb-0.5">尺寸</div>
-            <div class="text-sm font-bold text-[#7D6C5D]">${sizeText}</div>
-          </div>
-          <div>
-            <div class="text-[11px] text-[#9E9288] mb-0.5">訂單金額</div>
-            <div class="text-sm font-bold text-[#8C7B6B]">${amountText}</div>
-          </div>
+          <div><div class="text-[11px] text-[#9E9288] mb-0.5">日期</div><div class="text-sm font-medium text-[#574C45]">${formatDisplayDate(order.date)}</div></div>
+          <div><div class="text-[11px] text-[#9E9288] mb-0.5">時間</div><div class="text-sm font-medium text-[#574C45]">${order.time || "未指定"}</div></div>
+          <div><div class="text-[11px] text-[#9E9288] mb-0.5">尺寸</div><div class="text-sm font-bold text-[#7D6C5D]">${order.size ? formatSizeLabel(order.size) : "未指定"}</div></div>
+          <div><div class="text-[11px] text-[#9E9288] mb-0.5">訂單金額</div><div class="text-sm font-bold text-[#8C7B6B]">${formatCurrency(order.amount) || "未填寫"}</div></div>
         </div>
-
-        <div>
-          <div class="text-xs font-medium text-[#8C7B6B] mb-2">內餡</div>
-          <div class="flex flex-wrap gap-1.5">
-            ${fillings.length
-              ? fillings.map(f => `<span class="text-xs font-bold px-3 py-1 rounded-full bg-[#EDF5F0] text-[#5F8570]">🍰 ${f}</span>`).join("")
-              : `<span class="text-xs text-[#B5AAA0]">（未指定內餡）</span>`
-            }
-          </div>
-        </div>
-
-        <div>
-          <div class="text-xs font-medium text-[#8C7B6B] mb-2">詳細紀錄 / 備註</div>
-          <div class="p-4 rounded-2xl bg-[#FAF7F2]/60 border border-[#EFEAE1] text-sm text-[#574C45] whitespace-pre-wrap leading-relaxed min-h-[64px]">
-            ${safeNote || '<span class="text-[#B5AAA0]">（無備註內容）</span>'}
-          </div>
-        </div>
-
-        ${photos.length > 0 ? `
-          <div>
-            <div class="text-xs font-medium text-[#8C7B6B] mb-2">附加照片（${photos.length} 張，點擊放大）</div>
-            <div id="viewPhotoGrid" class="grid grid-cols-3 gap-2.5"></div>
-          </div>
-        ` : ""}
-      `;
-
-      if (photos.length > 0) {
-        const viewPhotoGrid = document.getElementById("viewPhotoGrid");
+        <div><div class="text-xs font-medium text-[#8C7B6B] mb-2">內餡</div><div class="flex flex-wrap gap-1.5">${fillings.length ? fillings.map(f => `<span class="text-xs font-bold px-3 py-1 rounded-full bg-[#EDF5F0] text-[#5F8570]">🍰 ${f}</span>`).join("") : `<span class="text-xs text-[#B5AAA0]">（未指定內餡）</span>`}</div></div>
+        <div><div class="text-xs font-medium text-[#8C7B6B] mb-2">詳細紀錄 / 備註</div><div class="p-4 rounded-2xl bg-[#FAF7F2]/60 border border-[#EFEAE1] text-sm text-[#574C45] whitespace-pre-wrap leading-relaxed min-h-[64px]">${safeNote || '<span class="text-[#B5AAA0]">（無備註內容）</span>'}</div></div>
+        ${photos.length ? `<div><div class="text-xs font-medium text-[#8C7B6B] mb-2">附加照片（${photos.length} 張，點擊放大）</div><div id="viewPhotoGrid" class="grid grid-cols-3 gap-2.5"></div></div>` : ""}`;
+      if (photos.length) {
+        const g = document.getElementById("viewPhotoGrid");
         photos.forEach(src => {
           const img = document.createElement("img");
-          img.src = src;
-          img.className = "w-full aspect-square object-cover rounded-2xl border border-[#EFEAE1] cursor-zoom-in hover:opacity-90 transition";
-          img.onclick = () => openLightbox(src);
-          viewPhotoGrid.appendChild(img);
+          img.src = src; img.className = "w-full aspect-square object-cover rounded-2xl border border-[#EFEAE1] cursor-zoom-in hover:opacity-90 transition";
+          img.onclick = () => openLightbox(src); g.appendChild(img);
         });
       }
-
-      orderViewModal.classList.remove("hidden");
-      orderViewModal.classList.add("flex");
+      orderViewModal.classList.remove("hidden"); orderViewModal.classList.add("flex");
     }
 
-    function closeOrderViewModal() {
-      orderViewModal.classList.add("hidden");
-      orderViewModal.classList.remove("flex");
-    }
+    function closeOrderViewModal() { orderViewModal.classList.add("hidden"); orderViewModal.classList.remove("flex"); }
 
     function openOrderModal(order = null, defaultDate = "", origin = "") {
-      editOrigin = origin;
-      orderForm.reset();
-      uploadStatusText.textContent = "";
-      newFillingInput.value = "";
-      isEditingFillings = false;
-      syncFillingEditButton();
-
-      if (origin === "view" || origin === "dayList") {
-        backFromEditBtn.classList.remove("hidden");
-      } else {
-        backFromEditBtn.classList.add("hidden");
-      }
+      editOrigin = origin; orderForm.reset(); uploadStatusText.textContent = ""; newFillingInput.value = "";
+      isEditingFillings = false; syncFillingEditButton();
+      backFromEditBtn.classList.toggle("hidden", !(origin === "view" || origin === "dayList"));
 
       if (order) {
         document.getElementById("modalTitle").textContent = "編輯訂單紀錄";
@@ -2443,27 +2054,17 @@
       } else {
         document.getElementById("modalTitle").textContent = "新增訂單紀錄";
         document.getElementById("orderId").value = "";
-        document.getElementById("orderDate").value =
-          defaultDate || formatDate(currentDate.getFullYear(), currentDate.getMonth(), new Date().getDate());
-        setOrderSize("");
-        selectedOrderFillings = [];
-        orderAmountInput.value = "";
-        setPaymentStatus(false);
-        currentModalPhotos = [];
-        deleteOrderBtn.classList.add("hidden");
+        document.getElementById("orderDate").value = defaultDate || formatDate(currentDate.getFullYear(), currentDate.getMonth(), new Date().getDate());
+        setOrderSize(""); selectedOrderFillings = []; orderAmountInput.value = "";
+        setPaymentStatus(false); currentModalPhotos = []; deleteOrderBtn.classList.add("hidden");
       }
-
-      renderFillingChips();
-      renderPhotoPreviews();
-      orderModal.classList.remove("hidden");
-      orderModal.classList.add("flex");
+      renderFillingChips(); renderPhotoPreviews();
+      orderModal.classList.remove("hidden"); orderModal.classList.add("flex");
     }
 
     function closeOrderModal() {
-      isEditingFillings = false;
-      syncFillingEditButton();
-      orderModal.classList.add("hidden");
-      orderModal.classList.remove("flex");
+      isEditingFillings = false; syncFillingEditButton();
+      orderModal.classList.add("hidden"); orderModal.classList.remove("flex");
     }
 
     function renderPhotoPreviews() {
@@ -2471,54 +2072,36 @@
       currentModalPhotos.forEach((src, index) => {
         const wrap = document.createElement("div");
         wrap.className = "relative group aspect-square rounded-2xl overflow-hidden border border-[#EFEAE1] bg-[#FAF7F2]";
-
         const img = document.createElement("img");
-        img.src = src;
-        img.className = "w-full h-full object-cover cursor-zoom-in";
+        img.src = src; img.className = "w-full h-full object-cover cursor-zoom-in";
         img.onclick = () => openLightbox(src);
-
         const rmBtn = document.createElement("button");
-        rmBtn.type = "button";
-        rmBtn.textContent = "×";
-        rmBtn.title = "移除照片";
+        rmBtn.type = "button"; rmBtn.textContent = "×";
         rmBtn.className = "absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-[#574C45]/75 text-white text-sm leading-none flex items-center justify-center hover:bg-[#C97B7B] transition";
-        rmBtn.onclick = (e) => {
-          e.stopPropagation();
-          currentModalPhotos.splice(index, 1);
-          renderPhotoPreviews();
-        };
-
-        wrap.appendChild(img);
-        wrap.appendChild(rmBtn);
-        photoPreviewGrid.appendChild(wrap);
+        rmBtn.onclick = (e) => { e.stopPropagation(); currentModalPhotos.splice(index, 1); renderPhotoPreviews(); };
+        wrap.appendChild(img); wrap.appendChild(rmBtn); photoPreviewGrid.appendChild(wrap);
       });
     }
 
     function openLightbox(src) {
       lightboxImg.src = src;
-      lightboxModal.classList.remove("hidden");
-      lightboxModal.classList.add("flex");
+      lightboxModal.classList.remove("hidden"); lightboxModal.classList.add("flex");
     }
 
-    function compressImageFile(file, maxWidth = 900, quality = 0.68) {
+    function compressImageToBlob(file, maxWidth = 1080, quality = 0.72) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onerror = reject;
         reader.onload = (e) => {
           const img = new Image();
-          img.onerror = reject;
+          img.onerror = () => reject(new Error("無法解碼圖片，請確認是否為支援格式"));
           img.onload = () => {
             let { width, height } = img;
-            if (width > maxWidth) {
-              height = Math.round((height * maxWidth) / width);
-              width = maxWidth;
-            }
+            if (width > maxWidth) { height = Math.round((height * maxWidth) / width); width = maxWidth; }
             const canvas = document.createElement("canvas");
-            canvas.width = width;
-            canvas.height = height;
-            const ctx = canvas.getContext("2d");
-            ctx.drawImage(img, 0, 0, width, height);
-            resolve(canvas.toDataURL("image/jpeg", quality));
+            canvas.width = width; canvas.height = height;
+            canvas.getContext("2d").drawImage(img, 0, 0, width, height);
+            canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error("圖片壓縮失敗")), "image/jpeg", quality);
           };
           img.src = e.target.result;
         };
@@ -2526,26 +2109,63 @@
       });
     }
 
+    // 改用 Google Apps Script 上傳壓縮後照片至 Google Drive
+    async function uploadCompressedPhoto(file, folder) {
+      const blob = await compressImageToBlob(file, 1080, 0.72);
+      const base64 = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+
+      const res = await fetch(GAS_API_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "uploadPhoto",
+          fileName: `${folder}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}.jpg`,
+          mimeType: "image/jpeg",
+          base64
+        })
+      });
+      const data = await res.json();
+      if (!data.ok || !data.url) {
+        throw new Error(data.error || "上傳至 Google Drive 失敗");
+      }
+      return data.url;
+    }
+
     orderPhotosInput.onchange = async (e) => {
       const files = Array.from(e.target.files || []);
       if (!files.length) return;
-      uploadStatusText.textContent = `正在處理 ${files.length} 張照片...`;
+      isUploadingPhotos = true;
+      saveOrderBtn.disabled = true;
+      uploadStatusText.textContent = `正在上傳 0 / ${files.length} 張至 Google Drive...`;
+      let successCount = 0;
 
-      for (const file of files) {
+      for (let i = 0; i < files.length; i++) {
         try {
-          currentModalPhotos.push(await compressImageFile(file));
+          const url = await uploadCompressedPhoto(files[i], "orders");
+          currentModalPhotos.push(url);
+          successCount++;
+          uploadStatusText.textContent = `正在上傳 ${i + 1} / ${files.length} 張至 Google Drive...`;
         } catch (err) {
-          console.error("圖片讀取失敗:", err);
+          console.error("訂單照片上傳失敗:", err);
         }
       }
 
-      uploadStatusText.textContent = `已加入 ${files.length} 張照片`;
+      isUploadingPhotos = false;
+      saveOrderBtn.disabled = false;
+      uploadStatusText.textContent = successCount
+        ? `已上傳 ${successCount} 張照片至 Google Drive`
+        : "上傳失敗，請確認 Apps Script 部署權限為「所有人」";
       orderPhotosInput.value = "";
       renderPhotoPreviews();
     };
 
     orderForm.onsubmit = async (e) => {
       e.preventDefault();
+      if (isUploadingPhotos) return alert("照片仍在背景上傳中，請稍候再儲存。");
       const id = document.getElementById("orderId").value;
       const orderDate = document.getElementById("orderDate").value;
       const rawAmount = orderAmountInput.value.trim();
@@ -2564,20 +2184,15 @@
         photos: currentModalPhotos
       };
 
-      if (id) {
-        orders = orders.map(o => (o.id === id ? newOrder : o));
-      } else {
-        orders.push(newOrder);
-      }
+      if (id) orders = orders.map(o => (o.id === id ? newOrder : o));
+      else orders.push(newOrder);
 
       closeOrderModal();
       await saveWorkspace();
+      syncOrderToSheet(newOrder); // 背景同步備份到 Google 試算表
 
-      if (editOrigin === "view") {
-        openOrderViewModal(newOrder);
-      } else if (editOrigin === "dayList") {
-        openDayListModal(orderDate);
-      }
+      if (editOrigin === "view") openOrderViewModal(newOrder);
+      else if (editOrigin === "dayList") openDayListModal(orderDate);
     };
 
     deleteOrderBtn.onclick = async () => {
@@ -2590,78 +2205,38 @@
       if (selectedDayStr) openDayListModal(selectedDayStr);
     };
 
-    document.getElementById("prevMonthBtn").onclick = () => {
-      currentDate.setMonth(currentDate.getMonth() - 1);
-      renderCalendar();
-    };
-    document.getElementById("nextMonthBtn").onclick = () => {
-      currentDate.setMonth(currentDate.getMonth() + 1);
-      renderCalendar();
-    };
-    document.getElementById("todayBtn").onclick = () => {
-      currentDate = new Date();
-      renderCalendar();
-    };
-
+    document.getElementById("prevMonthBtn").onclick = () => { currentDate.setMonth(currentDate.getMonth() - 1); renderCalendar(); };
+    document.getElementById("nextMonthBtn").onclick = () => { currentDate.setMonth(currentDate.getMonth() + 1); renderCalendar(); };
+    document.getElementById("todayBtn").onclick = () => { currentDate = new Date(); renderCalendar(); };
     document.getElementById("openAddOrderBtn").onclick = () => openOrderModal(null, "", "");
-    document.getElementById("addOrderFromDayBtn").onclick = () => {
-      closeDayListModal();
-      openOrderModal(null, selectedDayStr, "dayList");
-    };
+    document.getElementById("addOrderFromDayBtn").onclick = () => { closeDayListModal(); openOrderModal(null, selectedDayStr, "dayList"); };
     document.getElementById("closeDayListBtn").onclick = closeDayListModal;
-
     document.getElementById("closeViewModalBtn").onclick = closeOrderViewModal;
-    document.getElementById("viewBackToDayListBtn").onclick = () => {
-      closeOrderViewModal();
-      if (selectedDayStr) openDayListModal(selectedDayStr);
-    };
-    enterEditModeBtn.onclick = () => {
-      if (!currentViewingOrder) return;
-      closeOrderViewModal();
-      openOrderModal(currentViewingOrder, currentViewingOrder.date, "view");
-    };
-
+    document.getElementById("viewBackToDayListBtn").onclick = () => { closeOrderViewModal(); if (selectedDayStr) openDayListModal(selectedDayStr); };
+    enterEditModeBtn.onclick = () => { if (!currentViewingOrder) return; closeOrderViewModal(); openOrderModal(currentViewingOrder, currentViewingOrder.date, "view"); };
     document.getElementById("closeModalBtn").onclick = closeOrderModal;
     document.getElementById("cancelModalBtn").onclick = () => {
       closeOrderModal();
-      if (editOrigin === "view" && currentViewingOrder) {
-        openOrderViewModal(currentViewingOrder);
-      } else if (editOrigin === "dayList" && selectedDayStr) {
-        openDayListModal(selectedDayStr);
-      }
+      if (editOrigin === "view" && currentViewingOrder) openOrderViewModal(currentViewingOrder);
+      else if (editOrigin === "dayList" && selectedDayStr) openDayListModal(selectedDayStr);
     };
     backFromEditBtn.onclick = () => {
       closeOrderModal();
-      if (editOrigin === "view" && currentViewingOrder) {
-        openOrderViewModal(currentViewingOrder);
-      } else if (editOrigin === "dayList" && selectedDayStr) {
-        openDayListModal(selectedDayStr);
-      }
+      if (editOrigin === "view" && currentViewingOrder) openOrderViewModal(currentViewingOrder);
+      else if (editOrigin === "dayList" && selectedDayStr) openDayListModal(selectedDayStr);
     };
-
-    document.getElementById("closeLightboxBtn").onclick = () => {
-      lightboxModal.classList.add("hidden");
-      lightboxModal.classList.remove("flex");
-    };
-    lightboxModal.onclick = (e) => {
-      if (e.target === lightboxModal) {
-        lightboxModal.classList.add("hidden");
-        lightboxModal.classList.remove("flex");
-      }
-    };
+    document.getElementById("closeLightboxBtn").onclick = () => { lightboxModal.classList.add("hidden"); lightboxModal.classList.remove("flex"); };
+    lightboxModal.onclick = (e) => { if (e.target === lightboxModal) { lightboxModal.classList.add("hidden"); lightboxModal.classList.remove("flex"); } };
 
     const addTagForm = document.getElementById("addTagForm");
     document.getElementById("toggleAddTagBtn").onclick = () => addTagForm.classList.toggle("hidden");
     document.getElementById("cancelTagBtn").onclick = () => addTagForm.classList.add("hidden");
     document.getElementById("saveTagBtn").onclick = async () => {
       const name = document.getElementById("newTagName").value.trim();
-      const color = document.getElementById("newTagColor").value;
       if (!name) return;
-      const newTag = { id: `tag_${Date.now()}`, name, color };
-      tags.push(newTag);
-      activeTagIds.add(newTag.id);
-      document.getElementById("newTagName").value = "";
-      addTagForm.classList.add("hidden");
+      const newTag = { id: `tag_${Date.now()}`, name, color: document.getElementById("newTagColor").value };
+      tags.push(newTag); activeTagIds.add(newTag.id);
+      document.getElementById("newTagName").value = ""; addTagForm.classList.add("hidden");
       await saveWorkspace();
     };
 
@@ -2674,39 +2249,10 @@
     (async () => {
       const savedUser = readSavedSession();
       if (savedUser && savedUser.username) {
-        currentUser = {
-          ...savedUser,
-          role: savedUser.username === MAIN_ADMIN_USERNAME ? "admin" : "member"
-        };
+        currentUser = { ...savedUser, role: savedUser.username === MAIN_ADMIN_USERNAME ? "admin" : "member" };
         enterApp();
       }
-
-      try {
-        await ensureAdminAccount();
-      } catch (err) {
-        console.warn("初始化管理者帳號略過或失敗：", err);
-      }
-
-      if (currentUser && currentUser.username) {
-        try {
-          const snap = await getDoc(doc(db, "users", currentUser.username));
-          if (snap.exists()) {
-            const latest = snap.data();
-            if (latest.status === "disabled" || latest.status === "rejected") {
-              currentUser = null;
-              workspaceId = "";
-              writeSavedSession(null);
-              if (unsubscribeUsers) { unsubscribeUsers(); unsubscribeUsers = null; }
-              if (unsubscribeWorkspace) { unsubscribeWorkspace(); unsubscribeWorkspace = null; }
-              appScreen.classList.add("hidden");
-              authScreen.classList.remove("hidden");
-              authMessage.textContent = "此帳號已被停用或拒絕，請聯繫主要管理者。";
-            }
-          }
-        } catch (err) {
-          console.warn("背景驗證帳號略過：", err);
-        }
-      }
+      try { await ensureAdminAccount(); } catch (err) {}
     })();
   </script>
 </body>
